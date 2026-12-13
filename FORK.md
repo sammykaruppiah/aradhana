@@ -30,7 +30,7 @@ schedule and theme-pack files stay compatible both ways.
 | Interface in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam | `packages/i18n/src/messages/*.json`, `packages/i18n/src/i18n.svelte.ts` |
 | Name, icon, app ID (`org.aradhana.app`), network names (`aradhana.local`, `_aradhana._tcp`) | throughout; these let Aradhana and SimpleWorship run on the same computer and network without sharing a library or finding each other |
 | Windows installers carry WebView2 (`webviewInstallMode: offlineInstaller`), so they install with no internet; about 130 MB larger | `apps/desktop/src-tauri/tauri.conf.json` |
-| Upstream's website replaced by Aradhana's own page, published with GitHub Pages | `website/`, `.github/workflows/website.yml` |
+| Upstream's website replaced by Aradhana's own page, published with GitHub Pages or Vercel (which deploys only when the page changes) | `website/`, `.github/workflows/website.yml`, `vercel.json` |
 
 ## Before publishing a release
 
