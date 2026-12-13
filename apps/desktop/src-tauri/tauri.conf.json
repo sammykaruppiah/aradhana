@@ -51,6 +51,7 @@
       "icons/icon.ico"
     ],
     "resources": {
+      "../../../THIRD_PARTY_NOTICES.md": "THIRD_PARTY_NOTICES.md",
       "../../../resources/bibles/eng-kjv2006_usfm.zip": "bibles/eng-kjv2006_usfm.zip",
       "../../../resources/bibles/engwebp_usfm.zip": "bibles/engwebp_usfm.zip",
       "../../../resources/bibles/twiasante_usfm.zip": "bibles/twiasante_usfm.zip",
