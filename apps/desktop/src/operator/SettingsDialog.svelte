@@ -15,6 +15,7 @@
   import { dialogs } from "../lib/dialogs.svelte.ts";
   import { engine } from "../lib/engine.svelte.ts";
   import { i18n, LANGUAGES, type Language, t } from "../lib/i18n/i18n.svelte.ts";
+  import { layout } from "../lib/layout.svelte.ts";
   import { link } from "../lib/link.svelte.ts";
   import { ROLES, remote } from "../lib/remote.svelte.ts";
   import { updates } from "../lib/updates.svelte.ts";
@@ -30,6 +31,8 @@
   let language: Language | "" = $state(i18n.chosen ?? "");
   /** Dark, light or as this computer; applied on Save. */
   let look: Appearance = $state(appearance.chosen);
+  /** The simple layout; applied on Save. */
+  let simple = $state(layout.simple);
 
   /** "Twi (12% translated)" for a language that is not finished. */
   function languageName(code: Language, name: string): string {
@@ -65,6 +68,7 @@
       await saveSettings($state.snapshot(settings));
       i18n.choose(language || null);
       appearance.choose(look);
+      layout.choose(simple);
       dialogs.close();
     } catch (error) {
       engine.showError(error);
@@ -273,6 +277,11 @@
           </select>
           <span class="hint">{t("settings.appearanceHint")}</span>
         </label>
+        <label class="option">
+          <input type="checkbox" bind:checked={simple}>
+          {t("settings.simpleLayout")}
+        </label>
+        <span class="hint">{t("settings.simpleLayoutHint")}</span>
       </section>
     </div>
   {/if}

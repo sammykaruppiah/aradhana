@@ -14,12 +14,17 @@
   On the right, what the operator reaches for during the service: Black,
   Logo, Clear Text and Clear Background, then the Alert and Stage panels.
 
+  In the simple layout (Settings) only Screens, Remote, Black, Clear Text
+  and Alert are shown, plus anything that is switched on, so it can always
+  be switched off.
+
   On narrower screens the keyboard hints are left out, then the name.
 -->
 <script lang="ts">
   import { Button } from "@simpleworship/ui";
   import { engine } from "../lib/engine.svelte.ts";
   import { t } from "../lib/i18n/i18n.svelte.ts";
+  import { layout } from "../lib/layout.svelte.ts";
   import { link } from "../lib/link.svelte.ts";
   import { listen } from "../lib/listen.svelte.ts";
   import { ndi } from "../lib/ndi.svelte.ts";
@@ -39,6 +44,8 @@
 
   const flags = $derived(engine.output?.flags);
   const screensOn = $derived(outputs.open.length);
+  const streaming = $derived((remote.status?.streamLinks.length ?? 0) > 0 || ndi.sending);
+  const stageOn = $derived(engine.stage.timer != null || engine.stage.message != null);
 </script>
 
 <header class="toolbar">
@@ -56,25 +63,29 @@
       >
         <ScreensPanel />
       </Popover>
-      <Popover
-        label={t("toolbar.transitions")}
-        align="start"
-        open={panels.open === "transitions"}
-        ontoggle={() => panels.toggle("transitions")}
-        onclose={() => panels.close()}
-      >
-        <TransitionsPanel />
-      </Popover>
-      <Popover
-        label={t("toolbar.stream")}
-        align="start"
-        open={panels.open === "stream"}
-        active={(remote.status?.streamLinks.length ?? 0) > 0 || ndi.sending}
-        ontoggle={() => panels.toggle("stream")}
-        onclose={() => panels.close()}
-      >
-        <StreamPanel />
-      </Popover>
+      {#if layout.showsPanel("transitions")}
+        <Popover
+          label={t("toolbar.transitions")}
+          align="start"
+          open={panels.open === "transitions"}
+          ontoggle={() => panels.toggle("transitions")}
+          onclose={() => panels.close()}
+        >
+          <TransitionsPanel />
+        </Popover>
+      {/if}
+      {#if layout.showsPanel("stream") || streaming}
+        <Popover
+          label={t("toolbar.stream")}
+          align="start"
+          open={panels.open === "stream"}
+          active={streaming}
+          ontoggle={() => panels.toggle("stream")}
+          onclose={() => panels.close()}
+        >
+          <StreamPanel />
+        </Popover>
+      {/if}
       <Popover
         label={link.joined
           ? t("toolbar.joined")
@@ -89,16 +100,18 @@
       >
         <RemotePanel />
       </Popover>
-      <Popover
-        label={listen.listening ? t("toolbar.listening") : t("toolbar.listen")}
-        align="start"
-        open={panels.open === "listen"}
-        active={listen.listening}
-        ontoggle={() => panels.toggle("listen")}
-        onclose={() => panels.close()}
-      >
-        <ListenPanel />
-      </Popover>
+      {#if layout.showsPanel("listen") || listen.listening}
+        <Popover
+          label={listen.listening ? t("toolbar.listening") : t("toolbar.listen")}
+          align="start"
+          open={panels.open === "listen"}
+          active={listen.listening}
+          ontoggle={() => panels.toggle("listen")}
+          onclose={() => panels.close()}
+        >
+          <ListenPanel />
+        </Popover>
+      {/if}
     </div>
 
     <span class="spacer"></span>
@@ -131,14 +144,16 @@
         >
           {t("toolbar.black")}
         </Button>
-        <Button
-          variant="live"
-          active={flags.logo}
-          shortcut="F7"
-          onclick={() => engine.dispatch({ type: "setLogo", on: !flags.logo })}
-        >
-          {t("toolbar.logo")}
-        </Button>
+        {#if !layout.simple || flags.logo}
+          <Button
+            variant="live"
+            active={flags.logo}
+            shortcut="F7"
+            onclick={() => engine.dispatch({ type: "setLogo", on: !flags.logo })}
+          >
+            {t("toolbar.logo")}
+          </Button>
+        {/if}
         <Button
           variant="live"
           active={flags.hideText}
@@ -147,14 +162,17 @@
         >
           {t("toolbar.clearText")}
         </Button>
-        <Button
-          variant="live"
-          active={flags.hideBackground}
-          shortcut="F9"
-          onclick={() => engine.dispatch({ type: "setHideBackground", on: !flags.hideBackground })}
-        >
-          {t("toolbar.clearBackground")}
-        </Button>
+        {#if !layout.simple || flags.hideBackground}
+          <Button
+            variant="live"
+            active={flags.hideBackground}
+            shortcut="F9"
+            onclick={() =>
+              engine.dispatch({ type: "setHideBackground", on: !flags.hideBackground })}
+          >
+            {t("toolbar.clearBackground")}
+          </Button>
+        {/if}
       </fieldset>
     {/if}
 
@@ -169,25 +187,29 @@
       >
         <AlertsPanel />
       </Popover>
-      <Popover
-        label={t("toolbar.lowerThird")}
-        shortcut="L"
-        open={panels.open === "lowerThirds"}
-        active={engine.output?.lowerThird != null}
-        ontoggle={() => panels.toggle("lowerThirds")}
-        onclose={() => panels.close()}
-      >
-        <LowerThirdsPanel />
-      </Popover>
-      <Popover
-        label={t("toolbar.stage")}
-        open={panels.open === "stage"}
-        active={engine.stage.timer != null || engine.stage.message != null}
-        ontoggle={() => panels.toggle("stage")}
-        onclose={() => panels.close()}
-      >
-        <StagePanel />
-      </Popover>
+      {#if layout.showsPanel("lowerThirds") || engine.output?.lowerThird != null}
+        <Popover
+          label={t("toolbar.lowerThird")}
+          shortcut="L"
+          open={panels.open === "lowerThirds"}
+          active={engine.output?.lowerThird != null}
+          ontoggle={() => panels.toggle("lowerThirds")}
+          onclose={() => panels.close()}
+        >
+          <LowerThirdsPanel />
+        </Popover>
+      {/if}
+      {#if layout.showsPanel("stage") || stageOn}
+        <Popover
+          label={t("toolbar.stage")}
+          open={panels.open === "stage"}
+          active={stageOn}
+          ontoggle={() => panels.toggle("stage")}
+          onclose={() => panels.close()}
+        >
+          <StagePanel />
+        </Popover>
+      {/if}
     </div>
   </div>
 </header>

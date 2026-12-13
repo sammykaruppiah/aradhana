@@ -880,6 +880,8 @@
   "settings.remove": "Remove",
   "settings.showClock": "Show the time of day",
   "settings.showNext": "Show the next slide",
+  "settings.simpleLayout": "Simple layout",
+  "settings.simpleLayoutHint": "Shows only what a Sunday service needs: songs, scripture, pictures and videos, the screens, phones, Black, Clear Text and alerts. Turn it off to see everything again. Nothing is deleted.",
   "settings.smaller": "Smaller",
   "settings.stage": "Stage display",
   "settings.stream": "Stream",

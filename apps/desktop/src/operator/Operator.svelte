@@ -24,6 +24,7 @@
   import { engine } from "../lib/engine.svelte.ts";
   import { menuLabels, t } from "../lib/i18n/i18n.svelte.ts";
   import { importer } from "../lib/importer.svelte.ts";
+  import { layout } from "../lib/layout.svelte.ts";
   import { library } from "../lib/library.svelte.ts";
   import { link } from "../lib/link.svelte.ts";
   import { listen } from "../lib/listen.svelte.ts";
@@ -175,7 +176,9 @@
     // L opens the lower third panel.
     if (event.key === "l" || event.key === "L") {
       event.preventDefault();
-      panels.toggle("lowerThirds");
+      if (layout.showsPanel("lowerThirds") || engine.output?.lowerThird != null) {
+        panels.toggle("lowerThirds");
+      }
       return;
     }
     // H shows the newest reference Listen heard in the preview.

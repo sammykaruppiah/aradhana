@@ -880,6 +880,8 @@
   "settings.remove": "हटाएँ",
   "settings.showClock": "दिन का समय दिखाएँ",
   "settings.showNext": "अगली स्लाइड दिखाएँ",
+  "settings.simpleLayout": "सरल रूप",
+  "settings.simpleLayoutHint": "सिर्फ़ वही दिखाता है जो रविवार की आराधना में चाहिए: गीत, पवित्रशास्त्र, चित्र और वीडियो, स्क्रीन, फ़ोन, काला, पाठ हटाएँ और सूचनाएँ। सब कुछ फिर से देखने के लिए इसे बंद करें। कुछ भी मिटाया नहीं जाता।",
   "settings.smaller": "छोटा",
   "settings.stage": "स्टेज डिस्प्ले",
   "settings.stream": "स्ट्रीम",

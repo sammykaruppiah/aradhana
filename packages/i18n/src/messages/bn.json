@@ -880,6 +880,8 @@
   "settings.remove": "সরান",
   "settings.showClock": "দিনের সময় দেখান",
   "settings.showNext": "পরের স্লাইড দেখান",
+  "settings.simpleLayout": "সহজ বিন্যাস",
+  "settings.simpleLayoutHint": "রবিবারের আরাধনায় যা লাগে শুধু তা-ই দেখায়: গান, শাস্ত্র, ছবি ও ভিডিও, স্ক্রিন, ফোন, কালো, লেখা সরান আর ঘোষণা। সবকিছু আবার দেখতে এটি বন্ধ করুন। কিছুই মোছা হয় না।",
   "settings.smaller": "ছোট",
   "settings.stage": "স্টেজ ডিসপ্লে",
   "settings.stream": "স্ট্রিম",

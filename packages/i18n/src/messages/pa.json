@@ -880,6 +880,8 @@
   "settings.remove": "ਹਟਾਓ",
   "settings.showClock": "ਦਿਨ ਦਾ ਸਮਾਂ ਦਿਖਾਓ",
   "settings.showNext": "ਅਗਲੀ ਸਲਾਈਡ ਦਿਖਾਓ",
+  "settings.simpleLayout": "ਸੌਖਾ ਰੂਪ",
+  "settings.simpleLayoutHint": "ਐਤਵਾਰ ਦੀ ਆਰਾਧਨਾ ਲਈ ਜੋ ਚਾਹੀਦਾ ਹੈ ਸਿਰਫ਼ ਉਹੀ ਦਿਖਾਉਂਦਾ ਹੈ: ਗੀਤ, ਪਵਿੱਤਰ ਸ਼ਾਸਤਰ, ਤਸਵੀਰਾਂ ਅਤੇ ਵੀਡੀਓ, ਸਕ੍ਰੀਨਾਂ, ਫ਼ੋਨ, ਕਾਲਾ, ਲਿਖਤ ਹਟਾਓ ਅਤੇ ਸੂਚਨਾਵਾਂ। ਸਭ ਕੁਝ ਮੁੜ ਦੇਖਣ ਲਈ ਇਸਨੂੰ ਬੰਦ ਕਰੋ। ਕੁਝ ਵੀ ਮਿਟਾਇਆ ਨਹੀਂ ਜਾਂਦਾ।",
   "settings.smaller": "ਛੋਟਾ",
   "settings.stage": "ਮੰਚ ਡਿਸਪਲੇ",
   "settings.stream": "ਸਟ੍ਰੀਮ",

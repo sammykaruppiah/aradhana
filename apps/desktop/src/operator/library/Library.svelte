@@ -8,6 +8,7 @@
   import { showTextInPreview } from "../../lib/api.ts";
   import { engine } from "../../lib/engine.svelte.ts";
   import { t } from "../../lib/i18n/i18n.svelte.ts";
+  import { layout } from "../../lib/layout.svelte.ts";
   import { listen } from "../../lib/listen.svelte.ts";
   import MediaTab from "./MediaTab.svelte";
   import PresentationsTab from "./PresentationsTab.svelte";
@@ -21,7 +22,7 @@
     label: string;
   }
 
-  const tabs: Tab[] = $derived([
+  const allTabs: Tab[] = $derived([
     { id: "songs", label: t("library.songs") },
     { id: "text", label: t("library.text") },
     { id: "scripture", label: t("library.scripture") },
@@ -29,8 +30,14 @@
     { id: "presentations", label: t("library.presentations") },
     { id: "themes", label: t("library.themes") },
   ]);
+  /** In the simple layout, only songs, scripture and media. */
+  const tabs: Tab[] = $derived(allTabs.filter((tab) => layout.showsTab(tab.id)));
 
   let current = $state("songs");
+  // A tab the simple layout hides falls back to the songs.
+  $effect(() => {
+    if (!layout.showsTab(current)) current = "songs";
+  });
   let quickText = $state("");
   let quickTextOpen = $state(false);
 

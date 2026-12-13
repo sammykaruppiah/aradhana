@@ -880,6 +880,8 @@
   "settings.remove": "Retirer",
   "settings.showClock": "Afficher l’heure",
   "settings.showNext": "Afficher la diapositive suivante",
+  "settings.simpleLayout": "Disposition simple",
+  "settings.simpleLayoutHint": "Affiche seulement ce qu’il faut pour un culte du dimanche : chants, Écritures, images et vidéos, les écrans, les téléphones, Noir, Effacer le texte et les alertes. Désactivez-la pour tout revoir. Rien n’est supprimé.",
   "settings.smaller": "Plus petit",
   "settings.stage": "Écran de scène",
   "settings.stream": "Diffusion",
