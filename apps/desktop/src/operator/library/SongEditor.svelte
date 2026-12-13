@@ -133,6 +133,9 @@
     void setOut(text, true);
   }
 
+  /** Whether the Chords box starts open: when the song has chords. */
+  const chordsOpenAtStart = untrack(() => song.chords.trim() !== "");
+
   // Re-split the lyrics into slides as the operator types.
   $effect(() => {
     const snapshot = $state.snapshot(draft);
@@ -353,7 +356,9 @@
           {/each}
         </select>
       </label>
-      <details class="chords wide" open={draft.chords.trim() !== ""}>
+      <!-- Open when the editor opens on a song with chords; after that the
+           operator opens and closes it (emptying the box must not close it). -->
+      <details class="chords wide" open={chordsOpenAtStart}>
         <summary>{t("song.chords")}</summary>
         <p>{t("song.chordsHelp")}</p>
         <textarea
@@ -489,24 +494,24 @@
     font-size: var(--sw-font-size-small);
   }
 
-  .chords {
-    display: flex;
-    flex-direction: column;
-    gap: var(--sw-space-1);
-  }
-
+  /* A <details> box: its contents are laid out as blocks (WebKit does
+     not lay out <details> as a flex box). */
   .chords summary {
     cursor: pointer;
+    color: var(--sw-text-muted);
   }
 
   .chords p {
-    margin: 0;
+    margin: var(--sw-space-1) 0;
     color: var(--sw-text-faint);
     font-size: var(--sw-font-size-small);
   }
 
   .chords textarea {
-    min-height: 160px;
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 180px;
     white-space: pre;
     overflow-x: auto;
   }
@@ -515,6 +520,7 @@
     display: flex;
     align-items: center;
     gap: var(--sw-space-1);
+    margin-top: var(--sw-space-1);
   }
 
   .slides {
