@@ -70,7 +70,7 @@ fn cannot_start(app: &tauri::AppHandle, error: &(dyn std::error::Error + 'static
         let source = if distribution::installed_from_store() {
             "the Microsoft Store"
         } else {
-            "github.com/samuelkaruppiahywam/aradhana/releases"
+            "github.com/sammykaruppiah/aradhana/releases"
         };
         format!(
             "Your songs, Bibles and settings were last used by a newer version of \

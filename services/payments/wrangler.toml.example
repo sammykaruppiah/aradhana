@@ -9,7 +9,7 @@ compatibility_date = "2026-12-01"
 
 [vars]
 PAYMENT_MODE = "test"                     # "live" only in the live deployment
-ALLOWED_ORIGIN = "https://samuelkaruppiahywam.github.io"
+ALLOWED_ORIGIN = "https://sammykaruppiah.github.io"
 PUBLISH_TOTALS = "false"                  # "true" to show sponsorship totals on the website
 STORE_EMAIL = "false"                     # receipts come from the provider
 ACCESS_TEAM_DOMAIN = ""                   # e.g. "yourteam.cloudflareaccess.com"
@@ -30,7 +30,7 @@ database_id = "REPLACE_WITH_THE_D1_DATABASE_ID"
 name = "aradhana-payments"
 [env.live.vars]
 PAYMENT_MODE = "live"
-ALLOWED_ORIGIN = "https://samuelkaruppiahywam.github.io"
+ALLOWED_ORIGIN = "https://sammykaruppiah.github.io"
 PUBLISH_TOTALS = "false"
 STORE_EMAIL = "false"
 ACCESS_TEAM_DOMAIN = ""

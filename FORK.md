@@ -34,7 +34,7 @@ schedule and theme-pack files stay compatible both ways.
 
 ## Before publishing a release
 
-1. **Repository address.** It is `samuelkaruppiahywam/aradhana`, used in
+1. **Repository address.** It is `sammykaruppiah/aradhana`, used in
    `tauri.conf.json` (homepage and updater endpoint), `menu.rs`, `lib.rs`,
    `Cargo.toml`, `PRIVACY.md` and the docs. The repository is private, so the
    app's update check and Help links only work for other people once it (or a

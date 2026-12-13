@@ -72,7 +72,7 @@
     },
     "publisher": "Aradhana contributors",
     "copyright": "\u00a9 Aradhana and SimpleWorship contributors. GPL-3.0-or-later.",
-    "homepage": "https://github.com/samuelkaruppiahywam/aradhana",
+    "homepage": "https://github.com/sammykaruppiah/aradhana",
     "fileAssociations": [
       {
         "ext": ["sws"],
@@ -114,7 +114,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEUxNTk4MDU2QjYxMkM5MEIKUldRTHlSSzJWb0JaNGZheWJSRVNFOGE5aHdtVWdsQ1N0TUlJcGJ3MHZ1Z1cxS1pnb0llYjBmNnEK",
       "endpoints": [
-        "https://github.com/samuelkaruppiahywam/aradhana/releases/latest/download/latest.json"
+        "https://github.com/sammykaruppiah/aradhana/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

@@ -5,7 +5,7 @@ import worker from "../src/index.js";
 import { MemoryStore } from "../src/store/memory.js";
 import { accessKeys, captured, RAZORPAY_SECRET, razorpayRequest } from "./helpers.js";
 
-const SITE = "https://samuelkaruppiahywam.github.io";
+const SITE = "https://sammykaruppiah.github.io";
 const TEAM = "aradhana.cloudflareaccess.com";
 const AUD = "test-audience";
 

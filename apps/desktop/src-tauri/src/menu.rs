@@ -34,7 +34,7 @@ pub const OPEN_RECENT_PREFIX: &str = "open-recent:";
 const MAIN_WINDOW: &str = "main";
 
 /// Where the project lives: the guide, releases and the issue tracker.
-const PROJECT_URL: &str = "https://github.com/samuelkaruppiahywam/aradhana";
+const PROJECT_URL: &str = "https://github.com/sammykaruppiah/aradhana";
 
 /// The "Open Recent" submenu, kept so it can be refilled when the list
 /// changes (and replaced when the menu is rebuilt in another language).
