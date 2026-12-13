@@ -18,6 +18,7 @@
   import { onMount, untrack } from "svelte";
   import { setMenuLabels } from "../lib/api.ts";
   import { assistant } from "../lib/assistant.svelte.ts";
+  import { showStartupNotice } from "../lib/backups.svelte.ts";
   import { bibles } from "../lib/bibles.svelte.ts";
   import { dialogs } from "../lib/dialogs.svelte.ts";
   import { engine } from "../lib/engine.svelte.ts";
@@ -111,6 +112,8 @@
       ndi.connect(),
       listen.connect(),
       library.connect(),
+      // A recovered or restored library: say so once (nothing to stop later).
+      showStartupNotice().then(() => () => {}),
       // Whether to show the assistant's buttons (nothing to stop later).
       assistant.load().then(() => () => {}),
     ];

@@ -19,6 +19,7 @@
   import { ROLES, remote } from "../lib/remote.svelte.ts";
   import { updates } from "../lib/updates.svelte.ts";
   import AssistantSettings from "./AssistantSettings.svelte";
+  import BackupSettings from "./BackupSettings.svelte";
   import StreamSettings from "./StreamSettings.svelte";
   import ColorField from "./themes/ColorField.svelte";
   import UpdateButton from "./UpdateButton.svelte";
@@ -151,6 +152,13 @@
           </div>
         {/if}
       </section>
+
+      {#if !link.joined}
+        <section>
+          <h3>{t("backups.title")}</h3>
+          <BackupSettings />
+        </section>
+      {/if}
 
       {#if !link.joined}
         <section>

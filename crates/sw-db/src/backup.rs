@@ -79,6 +79,17 @@ impl Database {
     }
 }
 
+/// Whether the library at `path` was last used by a newer Aradhana, which
+/// this one must not open (so it must not be restored either).
+pub fn is_newer(path: &Path) -> Result<bool, DbError> {
+    let conn = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    match crate::migrations::check_known(&conn) {
+        Ok(()) => Ok(false),
+        Err(DbError::NewerLibrary) => Ok(true),
+        Err(error) => Err(error),
+    }
+}
+
 fn vacuum_into(conn: &Connection, destination: &Path) -> Result<(), DbError> {
     let partial = partial_path(destination);
     // VACUUM INTO refuses to write over a file.
@@ -197,5 +208,12 @@ mod tests {
             .pragma_update(None, "user_version", 3)
             .unwrap();
         assert!(Database::needs_upgrade(&library).unwrap());
+        assert!(!is_newer(&library).unwrap());
+        Connection::open(&library)
+            .unwrap()
+            .pragma_update(None, "user_version", 999)
+            .unwrap();
+        assert!(is_newer(&library).unwrap());
+        assert!(!Database::needs_upgrade(&library).unwrap());
     }
 }

@@ -7,6 +7,7 @@
 import type {
   AppSettings,
   AutosaveInfo,
+  BackupInfo,
   BibleCatalog,
   BibleChoice,
   BibleInfo,
@@ -41,6 +42,7 @@ import type {
   Song,
   SongSummary,
   SongUsage,
+  StartupNotice,
   StreamSettings,
   ThemeDefaults,
   ThemeRecord,
@@ -51,6 +53,31 @@ import type {
 } from "@simpleworship/protocol";
 import { invoke as tauriInvoke } from "@tauri-apps/api/core";
 import { link } from "./link.svelte.ts";
+
+// ── Backups of the library ───────────────────────────────────────────────
+
+/** The library's backups, newest first. */
+export const listBackups = () => invoke<BackupInfo[]>("backups_list");
+
+/** Makes a backup now. */
+export const backUpNow = () => invoke<BackupInfo>("backup_now");
+
+/** Saves a copy of the library at `path` (a USB stick, another folder…). */
+export const saveLibraryCopy = (path: string) => invoke<void>("backup_save_copy", { path });
+
+/**
+ * Sets a backup to replace the library when Aradhana next starts: one of
+ * the list (`name`) or a file the operator chose (`path`). The current
+ * library is kept as a backup first.
+ */
+export const restoreBackup = (choice: { name: string } | { path: string }) =>
+  invoke<void>("backup_restore", choice);
+
+/** Opens the backups folder in the file manager. */
+export const openBackupsFolder = () => invoke<void>("backups_open_folder");
+
+/** What happened to the library at start-up (a recovery or a restore), once. */
+export const backupsStartupNotice = () => invoke<StartupNotice | null>("backups_startup_notice");
 
 // ── Songs ────────────────────────────────────────────────────────────────
 

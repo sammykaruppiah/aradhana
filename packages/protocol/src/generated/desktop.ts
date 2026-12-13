@@ -115,6 +115,28 @@ export type AutosaveInfo = {
 };
 
 /**
+ * One backup file, for Settings › Backups.
+ */
+export type BackupInfo = {
+  /**
+   * The file name, e.g. `daily-2026-12-13.sqlite`.
+   */
+  name: string;
+  /**
+   * `daily`, `beforeUpgrade`, `manual` or `beforeRestore`.
+   */
+  kind: string;
+  /**
+   * Size in bytes.
+   */
+  bytes: number;
+  /**
+   * When it was made, in milliseconds since 1970.
+   */
+  made: number;
+};
+
+/**
  * The catalogue, as the window shows it.
  */
 export type BibleCatalog = {
@@ -959,6 +981,37 @@ export type StageOptions = {
    */
   textScale: number;
 };
+
+/**
+ * What happened to the library at start-up, for the UI to tell the
+ * operator once.
+ */
+export type StartupNotice =
+  | {
+      kind: "recovered";
+      /**
+       * The backup's file name.
+       */
+      backup: string;
+      /**
+       * Where the damaged library was kept.
+       */
+      kept: string;
+    }
+  | {
+      kind: "restored";
+      /**
+       * The backup that was restored.
+       */
+      backup: string;
+    }
+  | {
+      kind: "restoreFailed";
+      /**
+       * Why, for the log and the message.
+       */
+      reason: string;
+    };
 
 /**
  * What taking over found.

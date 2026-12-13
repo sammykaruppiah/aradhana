@@ -24,6 +24,7 @@
 
 mod assistant;
 mod autosave;
+mod backups;
 mod bible_catalog;
 mod bibles;
 mod commands;
@@ -164,6 +165,7 @@ pub fn run() {
             menu::install(app.handle())?;
             menu::update_recent(app.handle(), &recent)?;
             bibles::install_bundled(app.handle());
+            backups::start_daily(app.handle());
 
             // Give the engine the theme library, the logo and the files' own fits.
             let state = app.state::<AppState>();
@@ -185,6 +187,12 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::engine::engine_dispatch,
             commands::engine::engine_snapshot,
+            backups::backups_list,
+            backups::backup_now,
+            backups::backup_save_copy,
+            backups::backup_restore,
+            backups::backups_open_folder,
+            backups::backups_startup_notice,
             commands::songs::songs_search,
             commands::songs::song_get,
             commands::songs::song_save,

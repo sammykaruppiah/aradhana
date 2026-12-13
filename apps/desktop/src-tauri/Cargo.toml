@@ -72,6 +72,10 @@ tauri-plugin-single-instance = "2.5"
 # (the same version the dialog plugin uses, with its features).
 rfd = { version = "0.16", default-features = false }
 
+[dev-dependencies]
+rusqlite.workspace = true
+tempfile = "3"
+
 [lints]
 workspace = true
 

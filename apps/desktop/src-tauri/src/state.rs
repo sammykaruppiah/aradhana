@@ -8,6 +8,7 @@ use sw_db::Database;
 use tauri::{AppHandle, Manager};
 
 use crate::autosave::Autosave;
+use crate::backups::{self, StartupNotice};
 use crate::recent::RecentSchedules;
 use crate::schedule_file::ScheduleFile;
 
@@ -32,6 +33,9 @@ pub struct AppState {
     pub database_path: PathBuf,
     /// The media library's folders.
     pub media_folders: MediaFolders,
+    /// What happened to the library at start-up (a recovery or a
+    /// restore), until the UI has told the operator.
+    pub startup_notice: Mutex<Option<StartupNotice>>,
 }
 
 /// Where media files and their thumbnails are kept.
@@ -58,6 +62,10 @@ impl AppState {
         std::fs::create_dir_all(&media_folders.media)?;
         std::fs::create_dir_all(&media_folders.thumbnails)?;
 
+        // Before the library is opened: a staged restore, a damaged
+        // library, a copy before an upgrade.
+        let startup_notice = backups::prepare(&data_dir, &database_path);
+
         Ok(Self {
             engine: Mutex::new(Engine::new()),
             schedule_file: Mutex::new(ScheduleFile::default()),
@@ -66,6 +74,7 @@ impl AppState {
             autosave: Autosave::start(data_dir),
             database_path,
             media_folders,
+            startup_notice: Mutex::new(startup_notice),
         })
     }
 
