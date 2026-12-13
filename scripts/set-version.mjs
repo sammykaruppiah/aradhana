@@ -42,4 +42,6 @@ const packages = ["apps", "packages"].flatMap((folder) =>
 for (const file of packages) {
   replace(file, /("version":\s*")[^"]+(")/, `$1${version}$2`);
 }
+// The Snap (snap/snapcraft.yaml); the Snap workflow also sets it from the release.
+replace("snap/snapcraft.yaml", /(\nversion: ')[^']+(')/, `$1${version}$2`);
 console.log("Done. Cargo.lock updates on the next build. Now update CHANGELOG.md.");

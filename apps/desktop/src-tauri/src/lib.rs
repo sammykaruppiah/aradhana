@@ -67,7 +67,9 @@ fn cannot_start(app: &tauri::AppHandle, error: &(dyn std::error::Error + 'static
         .is_some_and(|error| matches!(error, sw_db::DbError::NewerLibrary));
     let message = if newer {
         // A Store copy is updated from the Store (see `distribution`).
-        let source = if distribution::installed_from_store() {
+        let source = if distribution::installed_as_snap() {
+            "the App Center (Snap Store)"
+        } else if distribution::installed_from_store() {
             "the Microsoft Store"
         } else {
             "github.com/sammykaruppiah/aradhana/releases"
@@ -132,7 +134,7 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_process::init());
-    // A Microsoft Store copy is updated by the Store, never by itself.
+    // A Microsoft Store or Snap copy is updated by its store, never by itself.
     let app = if distribution::installed_from_store() {
         app
     } else {

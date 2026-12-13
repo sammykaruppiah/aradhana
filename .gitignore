@@ -23,3 +23,7 @@ screenshots-tamil/
 services/payments/wrangler.toml
 services/payments/.wrangler/
 services/payments/.dev.vars
+
+# Snap: the .deb the Snap workflow repackages, and build output
+snap/local/aradhana.deb
+*.snap

@@ -230,7 +230,7 @@ fn build(
             "Moving from EasyWorship",
         )?)
         .separator();
-    // The Microsoft Store updates a Store copy; it has nothing to check.
+    // A store (Microsoft Store or Snap Store) updates its copy; nothing to check.
     let help = if crate::distribution::installed_from_store() {
         help
     } else {

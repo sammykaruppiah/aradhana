@@ -47,7 +47,12 @@ fn build(app: &AppHandle, state: &AppState) -> String {
     let _ = writeln!(
         out,
         "Installed from the Microsoft Store: {}",
-        yes_no(crate::distribution::installed_from_store())
+        yes_no(crate::distribution::installed_as_msix())
+    );
+    let _ = writeln!(
+        out,
+        "Installed as a Snap: {}",
+        yes_no(crate::distribution::installed_as_snap())
     );
     let _ = writeln!(
         out,

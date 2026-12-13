@@ -1,0 +1,95 @@
+# Builds the Snap of Aradhana from a release's .deb (see snap/snapcraft.yaml)
+# and uploads it to the Snap Store, which Ubuntu's App Center shows.
+# See docs/snap-store.md.
+#
+# - Publishing a release builds and uploads that release.
+# - Run it by hand (Actions › Snap › Run workflow) for any release.
+# - A push that changes the Snap files builds the release named by
+#   snap/snapcraft.yaml's version, without uploading: a test.
+#
+# Secret (Settings › Secrets and variables › Actions):
+# - SNAPCRAFT_STORE_CREDENTIALS: from `snapcraft export-login` (see the
+#   docs). Without it the Snap is built and kept as the run's artifact only.
+name: Snap
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release to package, e.g. v0.10.0"
+        required: true
+      channel:
+        description: "Snap Store channel: stable, candidate, beta or edge"
+        required: true
+        default: stable
+  push:
+    branches-ignore: [main]
+    paths: ["snap/**", ".github/workflows/snap.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: snap-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  snap:
+    name: Build and upload the Snap
+    runs-on: ubuntu-latest
+    env:
+      SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+    steps:
+      # The packaging files come from the branch the workflow runs on, so a
+      # release made before the Snap existed can still be packaged.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'release' && github.event.repository.default_branch || github.ref }}
+
+      - name: Which release
+        id: which
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [ -n "$INPUT_TAG" ]; then tag="$INPUT_TAG"
+          elif [ -n "$RELEASE_TAG" ]; then tag="$RELEASE_TAG"
+          else tag="v$(sed -n "s/^version: '\(.*\)'/\1/p" snap/snapcraft.yaml)"
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "Packaging $tag"
+
+      - name: Get the release's .deb
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.which.outputs.tag }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --pattern '*_amd64.deb' --output snap/local/aradhana.deb
+          # The Snap's version is the release's.
+          sed -i "s/^version: .*/version: '${TAG#v}'/" snap/snapcraft.yaml
+          dpkg-deb -f snap/local/aradhana.deb Package Version
+
+      - uses: snapcore/action-build@v1
+        id: build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aradhana-snap-${{ steps.which.outputs.tag }}
+          path: ${{ steps.build.outputs.snap }}
+          if-no-files-found: error
+
+      - name: Upload to the Snap Store
+        if: github.event_name != 'push' && env.SNAPCRAFT_STORE_CREDENTIALS != ''
+        uses: snapcore/action-publish@v1
+        with:
+          snap: ${{ steps.build.outputs.snap }}
+          release: ${{ inputs.channel || 'stable' }}
+
+      - name: Not uploaded
+        if: github.event_name != 'push' && env.SNAPCRAFT_STORE_CREDENTIALS == ''
+        run: |
+          echo "::warning::No SNAPCRAFT_STORE_CREDENTIALS: the Snap is in this run's artifacts but not in the store. See docs/snap-store.md."

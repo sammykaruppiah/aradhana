@@ -546,7 +546,7 @@ export const saveTroubleshootingReport = (path: string) =>
   invoke<void>("troubleshooting_save", { path });
 
 /**
- * Whether this copy came from the Microsoft Store, which updates it: the
+ * Whether this copy came from a store (Microsoft Store or Snap), which updates it: the
  * app's own update checks are then hidden.
  */
 export const updatesFromStore = () => invoke<boolean>("updates_from_store");

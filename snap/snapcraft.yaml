@@ -1,0 +1,88 @@
+# The Snap of Aradhana, for the Snap Store (which Ubuntu's App Center
+# shows). It repackages the .deb the Release workflow builds, so the app is
+# the same; the Snap workflow (.github/workflows/snap.yml) puts that .deb
+# at snap/local/aradhana.deb, builds this and uploads it to the store.
+# See docs/snap-store.md.
+name: aradhana
+title: Aradhana
+base: core22
+# Set by `pnpm set-version`, with the rest of the app.
+version: '0.10.0'
+summary: Worship presentation software with the languages and Bibles of India
+description: |
+  Aradhana puts song words, Bible verses, slides and videos on the church
+  projector, the stage screen and the live stream, in the languages of
+  India. It works with no internet.
+
+  - Twelve Bibles of India included, in eleven Indian languages
+  - Menus in twelve Indian languages
+  - Songs in Indian scripts, and in English letters for everyone to sing
+  - Paste a song from any website and it is set out as slides
+  - Chords for the musicians on the stage screen, never on the projector
+  - A phone remote, a simple layout for new volunteers, and daily backups
+
+  Aradhana is free and open source (GPL-3.0).
+license: GPL-3.0-or-later
+website: https://sammykaruppiah.github.io/aradhana/
+source-code: https://github.com/sammykaruppiah/aradhana
+issues: https://github.com/sammykaruppiah/aradhana/issues
+icon: apps/desktop/src-tauri/icons/128x128@2x.png
+grade: stable
+confinement: strict
+# Faster first start than the default xz, for a little more download.
+compression: lzo
+architectures:
+  - build-on: amd64
+
+layout:
+  # WebKitGTK starts its helper processes from this fixed path.
+  /usr/lib/$CRAFT_ARCH_TRIPLET/webkit2gtk-4.1:
+    bind: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET/webkit2gtk-4.1
+  # ALSA (the microphone for Listen) reads its plugins and settings here.
+  /usr/lib/$CRAFT_ARCH_TRIPLET/alsa-lib:
+    bind: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET/alsa-lib
+  /usr/share/alsa:
+    bind: $SNAP/usr/share/alsa
+
+apps:
+  aradhana:
+    command: usr/bin/Aradhana
+    desktop: usr/share/applications/Aradhana.desktop
+    # GTK, fonts, themes, and the desktop, wayland, x11 and opengl plugs.
+    extensions: [gnome]
+    environment:
+      GST_PLUGIN_PATH: $SNAP/usr/lib/$CRAFT_ARCH_TRIPLET/gstreamer-1.0
+      # ALSA through PulseAudio/PipeWire, which a snap may use.
+      ALSA_CONFIG_PATH: $SNAP/usr/share/alsa/alsa.conf:$SNAP/etc/asound.conf
+    plugs:
+      - network # Bible downloads, and the NDI output
+      - network-bind # the phone remote and stage displays on other devices
+      - audio-playback # sound from videos
+      - audio-record # Listen: the microphone (connected by hand: see docs)
+      - home # songs, media and services in your home folder
+      - removable-media # songs and media on pen drives
+      - opengl
+
+parts:
+  aradhana:
+    plugin: dump
+    source: snap/local/aradhana.deb
+    source-type: deb
+    stage-packages:
+      - libwebkit2gtk-4.1-0
+      - libayatana-appindicator3-1
+      - gstreamer1.0-plugins-good
+      - gstreamer1.0-plugins-bad
+      - gstreamer1.0-libav
+      - gstreamer1.0-pulseaudio
+      - libasound2
+      - libasound2-plugins
+    override-build: |
+      craftctl default
+      # A snap's menu entry needs the icon's full path.
+      sed -i 's|^Icon=.*|Icon=${SNAP}/usr/share/icons/hicolor/128x128/apps/Aradhana.png|' \
+        "$CRAFT_PART_INSTALL/usr/share/applications/Aradhana.desktop"
+
+  alsa-config:
+    plugin: dump
+    source: snap/local/alsa
