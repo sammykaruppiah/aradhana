@@ -3,8 +3,11 @@
   Get More Bibles: eBible.org's translations that may be shared freely, to
   search and download into the library (see `src-tauri/src/bible_catalog.rs`).
 
-  Bibles in the interface's language come first. Whole Bibles are shown
-  unless the operator asks for New Testaments and portions too. Without
+  The operator picks a language (one language, every language of India, or
+  all of them); it opens on the one chosen last time, else the interface
+  language's. Whole Bibles are shown unless the operator asks for New
+  Testaments and portions too, and every Bible of one language can be
+  downloaded at once. Without
   internet the list kept from before is shown, marked as possibly out of
   date. A download shows its progress, then becomes "Installed".
 -->
@@ -19,6 +22,14 @@
   import { listen } from "@tauri-apps/api/event";
   import { onMount } from "svelte";
   import { bibleCatalog, installCatalogBible } from "../../lib/api.ts";
+  import {
+    type CatalogLanguage,
+    inLanguage,
+    type LanguageChoice,
+    languageLabel,
+    languagesOf,
+    startingLanguage,
+  } from "../../lib/bible-languages.ts";
   import { engine } from "../../lib/engine.svelte.ts";
   import { i18n, type MessageKey, t } from "../../lib/i18n/i18n.svelte.ts";
 
@@ -31,8 +42,8 @@
   /** Must match `DOWNLOAD_EVENT` in `src-tauri/src/bible_catalog.rs`. */
   const DOWNLOAD_EVENT = "bibles://download";
 
-  /** Each interface language's ISO 639-3 code, to suggest its Bibles first. */
-  const SUGGESTED: Record<string, string> = { en: "eng", fr: "fra", tw: "twi" };
+  /** Where the language chosen last time is kept. */
+  const LANGUAGE_KEY = "aradhana.bibleLanguage";
 
   const COVERAGE: Record<Coverage, MessageKey> = {
     bible: "catalog.coverageBible",
@@ -46,6 +57,14 @@
   let problem: string | null = $state(null);
   let query = $state("");
   let wholeOnly = $state(true);
+  let language: LanguageChoice = $state("all");
+  /** Set once the list has loaded and `language` has been chosen from it. */
+  let languageChosen = false;
+  /** Downloading every Bible of a language, one after another. */
+  let installingAll = $state(false);
+  /** Asking before downloading more than `CONFIRM_ABOVE` Bibles at once. */
+  let confirmingAll = $state(false);
+  const CONFIRM_ABOVE = 3;
   /** Downloads in progress: progress from 0 to 1, by id. */
   let downloads: Record<string, number> = $state({});
 
@@ -54,6 +73,10 @@
     problem = null;
     try {
       catalog = await bibleCatalog(refresh);
+      if (!languageChosen) {
+        language = startingLanguage(catalog.bibles, i18n.language, remembered());
+        languageChosen = true;
+      }
     } catch (error) {
       problem = error instanceof Error ? error.message : String(error);
     } finally {
@@ -69,6 +92,24 @@
     return () => void stop.then((unlisten) => unlisten());
   });
 
+  function remembered(): string | null {
+    try {
+      return localStorage.getItem(LANGUAGE_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  function choose(choice: LanguageChoice) {
+    language = choice;
+    confirmingAll = false;
+    try {
+      localStorage.setItem(LANGUAGE_KEY, choice);
+    } catch {
+      // Not kept: it opens on the interface language next time.
+    }
+  }
+
   /** Everything a search can match: names, title, languages and id. */
   function searchable(bible: CatalogBible): string {
     return [bible.name, bible.title, bible.language, bible.languageEnglish, bible.id]
@@ -76,21 +117,57 @@
       .toLowerCase();
   }
 
-  /** What the search and "whole Bibles only" let through, suggested ones first. */
-  const shown = $derived.by(() => {
+  /** The Bibles "whole Bibles only" lets through, in the catalogue's order. */
+  const covered = $derived.by(() => {
     if (!catalog) return [];
+    return catalog.bibles.filter((bible) => !wholeOnly || bible.coverage === "bible");
+  });
+
+  /** The languages to choose from (and the chosen one even if it has none now). */
+  const languages = $derived.by(() => {
+    const listed = languagesOf(covered);
+    if (language !== "all" && language !== "india" && catalog) {
+      if (!listed.some((one) => one.code === language)) {
+        const chosen = languagesOf(catalog.bibles).find((one) => one.code === language);
+        if (chosen) listed.push({ ...chosen, count: 0 });
+      }
+    }
+    return listed;
+  });
+  const indian = $derived(languages.filter((one) => one.inIndia));
+  const others = $derived(languages.filter((one) => !one.inIndia));
+  const indianCount = $derived(indian.reduce((sum, one) => sum + one.count, 0));
+
+  /** What the language, search and "whole Bibles only" let through. */
+  const shown = $derived.by(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const suggested = SUGGESTED[i18n.language];
-    const matching = catalog.bibles.filter(
+    return covered.filter(
       (bible) =>
-        (!wholeOnly || bible.coverage === "bible") &&
-        words.every((word) => searchable(bible).includes(word)),
-    );
-    // A stable sort keeps the catalogue's order (by language, then name).
-    return [...matching].sort(
-      (a, b) => Number(b.languageCode === suggested) - Number(a.languageCode === suggested),
+        inLanguage(bible, language) && words.every((word) => searchable(bible).includes(word)),
     );
   });
+
+  /** Of one chosen language, the shown Bibles not yet installed or downloading. */
+  const missing = $derived(
+    language === "all" || language === "india"
+      ? []
+      : shown.filter((bible) => !bible.installed && downloads[bible.id] === undefined),
+  );
+
+  async function installAll() {
+    confirmingAll = false;
+    installingAll = true;
+    try {
+      // The list shrinks as each one installs, so go through a copy.
+      for (const bible of [...missing]) await install(bible);
+    } finally {
+      installingAll = false;
+    }
+  }
+
+  function optionLabel(one: CatalogLanguage): string {
+    return `${languageLabel(one)} (${one.count})`;
+  }
 
   async function install(bible: CatalogBible) {
     downloads[bible.id] = 0;
@@ -113,15 +190,36 @@
 
   /** "Akuapem Twi · Twi", or just "English" when both names are the same. */
   function languageOf(bible: CatalogBible): string {
-    const english = bible.languageEnglish;
-    return english && english !== bible.language
-      ? `${bible.language} · ${english}`
-      : bible.language;
+    return languageLabel({ name: bible.language, english: bible.languageEnglish });
   }
 </script>
 
 <Dialog title={t("catalog.title")} {onclose}>
   <div class="toolbar">
+    <label class="option">
+      {t("catalog.language")}
+      <select
+        class="language"
+        value={language}
+        onchange={(event) => choose(event.currentTarget.value)}
+        disabled={!catalog}
+      >
+        <option value="all">{t("catalog.allLanguages")} ({covered.length})</option>
+        {#if indian.length > 0}
+          <option value="india">{t("catalog.allIndia")} ({indianCount})</option>
+          <optgroup label={t("catalog.groupIndia")}>
+            {#each indian as one (one.code)}
+              <option value={one.code}>{optionLabel(one)}</option>
+            {/each}
+          </optgroup>
+        {/if}
+        <optgroup label={t("catalog.groupOther")}>
+          {#each others as one (one.code)}
+            <option value={one.code}>{optionLabel(one)}</option>
+          {/each}
+        </optgroup>
+      </select>
+    </label>
     <input
       type="search"
       class="search"
@@ -139,6 +237,25 @@
 
   {#if catalog?.offline}
     <p class="notice">{t("catalog.offline")}</p>
+  {/if}
+
+  {#if missing.length > 1 || (installingAll && missing.length > 0)}
+    <div class="all">
+      {#if confirmingAll}
+        <span>{t("catalog.installAllConfirm", { count: missing.length })}</span>
+        <Button variant="primary" onclick={installAll}>
+          {t("catalog.installAll", { count: missing.length })}
+        </Button>
+        <Button onclick={() => (confirmingAll = false)}>{t("common.cancel")}</Button>
+      {:else}
+        <Button
+          disabled={installingAll}
+          onclick={() => (missing.length > CONFIRM_ABOVE ? (confirmingAll = true) : installAll())}
+        >
+          {t("catalog.installAll", { count: missing.length })}
+        </Button>
+      {/if}
+    </div>
   {/if}
 
   {#if !catalog}
@@ -186,13 +303,26 @@
 <style>
   .toolbar {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--sw-space-3);
     margin-bottom: var(--sw-space-3);
   }
 
   .search {
-    width: 280px;
+    width: 240px;
+  }
+
+  .language {
+    max-width: 300px;
+  }
+
+  .all {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sw-space-2);
+    margin: 0 0 var(--sw-space-3);
   }
 
   .option {

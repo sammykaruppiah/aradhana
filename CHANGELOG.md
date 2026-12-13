@@ -19,6 +19,10 @@ its notes (see docs/releasing.md).
   sheets and ChordPro files keep their chords there; **Transpose** in the
   song editor; the stage display can show the chords for the section on
   the screen. The congregation's screens never show chords.
+- **Get More Bibles by language:** choose one language, all the languages
+  of India (65 on eBible.org, from Ahirani to Zyphe Chin) or every
+  language, and download every Bible of a language at once. It opens on
+  the interface language's Bibles and remembers the last choice.
 - **Simple layout** (Settings) for new operators: only what a Sunday
   service needs, with everything back when it is switched off.
 - **Backups:** daily, before every upgrade and on demand, with restore and

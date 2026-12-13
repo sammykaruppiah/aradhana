@@ -87,6 +87,14 @@ and "about 105 MB").
   machine drafts). Urdu lays out the operator window and phone remote
   right to left; slide previews are pinned left to right
   (`ScaledCanvas`), so they still match the screens.
+- Get More Bibles by language (`lib/bible-languages.ts`): a language
+  picker with "All languages", "All languages of India" (65 ISO 639-3
+  codes taken from eBible.org's India page, kept in the app because the
+  catalogue has no country column) and each language in its own script
+  with its English name and count; opens on the last choice, else the
+  interface language's Bibles (all 15 interface languages mapped, before
+  only en/fr/tw); "Download All (n)" for one language, asking first when
+  more than three.
 
 ### Phase 3: operator experience
 - Simple layout (`lib/layout.svelte.ts`, Settings).
@@ -108,8 +116,8 @@ and "about 105 MB").
 | `cargo test --workspace` | 563 passed, 0 failed, 12 ignored (need large Bible files). New since the baseline include backups, imports, origin check, troubleshooting, phonetic keys and index, song restore, query splitting, chords (5), chord import (paste, ChordPro), chord storage |
 | clippy / rustfmt / Biome | clean |
 | svelte-check | 0 errors (ui, renderer, remote, desktop) |
-| vitest | renderer 47; desktop 78 (new: backups 5, file names 2, undo 3, simple layout 3) |
-| i18n | 12 Indian languages 100% (1042 keys); fr 98%; tw 94% |
+| vitest | renderer 47; desktop 82 (new: backups 5, file names 2, undo 3, simple layout 3, Bible languages 4) |
+| i18n | 12 Indian languages 100% (1049 keys); fr 98%; tw 94% |
 | `node scripts/third-party-notices.mjs --check` | up to date, no incompatible licences |
 
 ### Verified in the real app (Linux release build, virtual screen, Tamil interface)
@@ -141,6 +149,12 @@ and "about 105 MB").
 - Settings › Language lists অসমীয়া, ଓଡ଼ିଆ and اردو. In Urdu the operator
   window is mirrored and the native menus are in Urdu; slide previews and
   the stage display keep their layout.
+- Get More Bibles: in English it opened on English (29 whole Bibles);
+  the list groups 61 languages of India with whole Bibles; choosing Tamil
+  showed the bundled IRV as installed and the Tamil Contemporary Version,
+  which downloaded and installed; reopening kept Tamil. With a fresh
+  profile in Tamil it opened on Tamil. Urdu › Download All (6) asked
+  first (in Tamil), then installed all six in turn.
 - Simple layout: toolbar showed only Screens, Remote, Black, Clear Text and
   Alert; library only Songs, Scripture and Media.
 

@@ -48,8 +48,10 @@ the Louis Segond:
 They are shared by their publishers under CC BY-SA 4.0 and are shipped
 unchanged, with their copyright lines shown alongside their verses. See
 [Bible licensing](resources/bibles/README.md). Any other freely shared Bible
-on eBible.org, including Urdu, Nepali and many tribal languages of India, is a
-click away in **Manage Bibles › Get More Bibles**.
+on eBible.org is a click away in **Manage Bibles › Get More Bibles**: pick a
+language (or **All languages of India**, 65 of them including Urdu, Nepali,
+Sanskrit and many tribal languages such as Halbi, Kuvi, Meitei and Nagamese)
+and download one Bible, or every Bible in that language at once.
 
 ### Scripture typed in your own script
 
