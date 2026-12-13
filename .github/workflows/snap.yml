@@ -67,6 +67,20 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.which.outputs.tag }}
         run: |
+          # A release published as soon as its tag is made gets its
+          # installers from the Release workflow about 20 minutes later.
+          for attempt in $(seq 1 60); do
+            if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json assets \
+              --jq '.assets[].name' | grep -q '_amd64\.deb$'; then
+              break
+            fi
+            if [ "$attempt" = 60 ]; then
+              echo "::error::$TAG has no .deb after an hour: is the Release workflow running?"
+              exit 1
+            fi
+            echo "Waiting for $TAG's .deb ($attempt)..."
+            sleep 60
+          done
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" \
             --pattern '*_amd64.deb' --output snap/local/aradhana.deb
           # The Snap's version is the release's.
