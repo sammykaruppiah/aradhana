@@ -1,0 +1,1031 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aradhana worship software</title>
+    <meta
+      name="description"
+      content="Free worship presentation software for churches in India: Indian-language Bibles, menus in nine Indian languages, songs in English letters and songs pasted from any website. For Windows, Mac and Linux."
+    >
+    <link rel="icon" href="icon.svg" type="image/svg+xml">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans:wght@400;600;700&family=Noto+Sans+Bengali:wght@500&family=Noto+Sans+Devanagari:wght@500&family=Noto+Sans+Gujarati:wght@500&family=Noto+Sans+Gurmukhi:wght@500&family=Noto+Sans+Kannada:wght@500&family=Noto+Sans+Malayalam:wght@500&family=Noto+Sans+Oriya:wght@500&family=Noto+Sans+Tamil:wght@500&family=Noto+Sans+Telugu:wght@500&display=swap"
+      rel="stylesheet"
+    >
+    <style>
+      :root {
+        color-scheme: light dark;
+        --night: #161a4a;
+        --deep: #232873;
+        --flame: #ffb631;
+        --copper: #c8692a;
+        --bg: light-dark(#ffffff, #0f1235);
+        --alt: light-dark(#f4f4fb, #161a4a);
+        --ink: light-dark(#14163a, #eef0ff);
+        --soft: light-dark(#4a4e78, #b9bde6);
+        --line: light-dark(#dfe0ef, #2c3170);
+        --card: light-dark(#ffffff, #1b2058);
+        --indic:
+          "Noto Sans Tamil", "Noto Sans Devanagari", "Noto Sans Malayalam", "Noto Sans Telugu",
+          "Noto Sans Kannada", "Noto Sans Bengali", "Noto Sans Gurmukhi", "Noto Sans Gujarati",
+          "Noto Sans Oriya";
+        --head: "Baloo 2", var(--indic), system-ui, sans-serif;
+        --body: "Noto Sans", var(--indic), system-ui, sans-serif;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 72px;
+        scroll-behavior: smooth;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 16.5px / 1.6 var(--body);
+        overflow-x: clip;
+      }
+      img {
+        max-width: 100%;
+        display: block;
+      }
+      a {
+        color: inherit;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--head);
+        line-height: 1.05;
+        margin: 0;
+      }
+      h2 {
+        font-size: clamp(30px, 4.2vw, 46px);
+        font-weight: 800;
+      }
+      h3 {
+        font-size: 21px;
+        font-weight: 600;
+        line-height: 1.2;
+      }
+      p {
+        margin: 0;
+      }
+      .band {
+        padding-block: clamp(48px, 7vw, 104px);
+        padding-left: max(5vw, 16px);
+        padding-right: max(5vw, 16px);
+      }
+      .wrap {
+        max-width: 1240px;
+        margin-inline: auto;
+      }
+      .lead {
+        font-size: 18px;
+        color: var(--soft);
+        max-width: 62ch;
+        margin-top: 14px;
+      }
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        padding: 0 22px;
+        border-radius: 999px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 2px solid transparent;
+      }
+      .btn:focus-visible,
+      a:focus-visible {
+        outline: 3px solid var(--flame);
+        outline-offset: 3px;
+      }
+      .btn.main {
+        background: var(--flame);
+        color: #1a1300;
+      }
+      .btn.main:hover {
+        background: #ffc75a;
+      }
+      .btn.ghost {
+        border-color: currentColor;
+      }
+
+      /* top */
+      nav {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        background: var(--night);
+        color: #fff;
+      }
+      nav .wrap {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        min-height: 64px;
+        padding-inline: max(5vw, 16px);
+        max-width: none;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-family: var(--head);
+        font-weight: 800;
+        font-size: 23px;
+        text-decoration: none;
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+      }
+      nav .links {
+        display: flex;
+        gap: 22px;
+        margin-left: auto;
+        flex-wrap: wrap;
+      }
+      nav .links a {
+        text-decoration: none;
+        opacity: 0.85;
+        font-size: 15px;
+      }
+      nav .links a:hover {
+        opacity: 1;
+      }
+      nav .btn {
+        min-height: 40px;
+        padding: 0 18px;
+        font-size: 15px;
+      }
+      @media (max-width: 820px) {
+        nav .links {
+          display: none;
+        }
+        nav .btn {
+          margin-left: auto;
+        }
+      }
+
+      .hero {
+        background: radial-gradient(
+          120% 90% at 78% 30%,
+          #3a3fa0 0%,
+          var(--deep) 38%,
+          var(--night) 80%
+        );
+        color: #fff;
+        padding-top: clamp(40px, 6vw, 80px);
+        padding-bottom: 0;
+        overflow: hidden;
+      }
+      .hero .wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+        gap: clamp(24px, 4vw, 56px);
+        align-items: center;
+      }
+      .hero h1 {
+        font-size: clamp(40px, 5.6vw, 66px);
+        font-weight: 800;
+      }
+      .hero .lead {
+        color: #d4d7ff;
+      }
+      .words {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin: 20px 0 4px;
+        font: 500 19px / 1.4 var(--indic);
+        color: var(--flame);
+      }
+      .cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: 26px;
+      }
+      .meta {
+        margin-top: 16px;
+        font-size: 14px;
+        color: #b9bde6;
+      }
+      .stage {
+        position: relative;
+        padding-bottom: clamp(30px, 5vw, 70px);
+      }
+      .glow {
+        position: absolute;
+        inset: -10% -10% 0 0;
+        background: radial-gradient(50% 50% at 50% 55%, rgba(255, 182, 49, 0.32), transparent 70%);
+        pointer-events: none;
+      }
+      .laptop {
+        position: relative;
+      }
+      .screen {
+        background: #0b0d22;
+        border: clamp(8px, 1.2vw, 14px) solid #22264f;
+        border-bottom-width: clamp(12px, 1.6vw, 20px);
+        border-radius: 16px 16px 6px 6px;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+      }
+      .screen img {
+        border-radius: 3px;
+        width: 100%;
+        height: auto;
+      }
+      .base {
+        height: clamp(12px, 1.6vw, 18px);
+        margin: 0 -7%;
+        background: linear-gradient(#cfd2ea, #8c90b8);
+        border-radius: 0 0 18px 18px;
+        position: relative;
+      }
+      .base:after {
+        content: "";
+        position: absolute;
+        left: 42%;
+        right: 42%;
+        top: 0;
+        height: 5px;
+        background: #7a7fa8;
+        border-radius: 0 0 6px 6px;
+      }
+      .diya {
+        position: absolute;
+        width: clamp(70px, 9vw, 120px);
+        left: -4%;
+        bottom: clamp(10px, 3vw, 40px);
+        filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+      }
+      @media (max-width: 860px) {
+        .hero .wrap {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .diya {
+          left: auto;
+          right: 2%;
+        }
+      }
+
+      /* features */
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 18px;
+        margin-top: 40px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .card .sample {
+        font: 500 28px / 1.3 var(--indic);
+        color: var(--deep);
+        min-height: 44px;
+      }
+      :root[data-theme="dark"] .card .sample {
+        color: var(--flame);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .card .sample {
+          color: var(--flame);
+        }
+      }
+      .card p {
+        color: var(--soft);
+      }
+
+      /* feature rows with screenshots */
+      .alt {
+        background: var(--alt);
+      }
+      .row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+        gap: clamp(24px, 5vw, 64px);
+        align-items: center;
+      }
+      .row.flip {
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      }
+      .row.flip .text {
+        order: 2;
+      }
+      @media (max-width: 860px) {
+        .row,
+        .row.flip {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        .row.flip .text {
+          order: 0;
+        }
+      }
+      .shot img {
+        width: 100%;
+        height: auto;
+      }
+      .shot {
+        border-radius: 14px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        box-shadow: 0 20px 50px rgba(20, 22, 58, 0.18);
+      }
+      .steps {
+        list-style: none;
+        padding: 0;
+        margin: 24px 0 0;
+        display: grid;
+        gap: 14px;
+      }
+      .steps li {
+        display: grid;
+        grid-template-columns: 40px minmax(0, 1fr);
+        gap: 14px;
+        align-items: start;
+      }
+      .steps b {
+        display: grid;
+        place-items: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: var(--flame);
+        color: #1a1300;
+        font-family: var(--head);
+        font-size: 19px;
+      }
+      .steps span {
+        padding-top: 7px;
+      }
+      .small {
+        font-size: 14px;
+        color: var(--soft);
+        margin-top: 18px;
+      }
+
+      /* English letters */
+      .letters {
+        background: var(--night);
+        color: #fff;
+      }
+      .letters .lead {
+        color: #c9ccf5;
+      }
+      .pairs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+        gap: 16px;
+        margin-top: 36px;
+      }
+      .pair {
+        border-radius: 18px;
+        padding: 26px 24px;
+        background: #232873;
+      }
+      .pair .in {
+        font: 500 30px / 1.3 var(--indic);
+      }
+      .pair .out {
+        font-family: var(--head);
+        font-size: 30px;
+        font-weight: 600;
+        color: var(--flame);
+        margin-top: 6px;
+      }
+      .pair .lang {
+        font-size: 14px;
+        color: #b9bde6;
+        margin-top: 10px;
+      }
+
+      /* bibles */
+      .bibles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+        gap: 12px;
+        margin-top: 36px;
+      }
+      .bible {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 2px 12px;
+        padding: 16px 18px;
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        background: var(--card);
+      }
+      .bible .n {
+        font: 500 17px / 1.4 var(--indic);
+      }
+      .bible .l {
+        font-size: 14px;
+        color: var(--soft);
+      }
+      .bible .s {
+        grid-row: span 2;
+        align-self: center;
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--copper);
+        letter-spacing: 0.02em;
+      }
+
+      /* checklist */
+      .ticks {
+        list-style: none;
+        padding: 0;
+        margin: 22px 0 0;
+        display: grid;
+        gap: 10px;
+      }
+      .ticks li {
+        position: relative;
+        padding-left: 30px;
+      }
+      .ticks li:before {
+        content: "";
+        position: absolute;
+        left: 4px;
+        top: 0.45em;
+        width: 12px;
+        height: 7px;
+        border-left: 3px solid var(--copper);
+        border-bottom: 3px solid var(--copper);
+        transform: rotate(-45deg);
+      }
+
+      /* small churches */
+      .facts {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+        gap: 18px;
+        margin-top: 36px;
+      }
+      .fact {
+        border-top: 4px solid var(--flame);
+        padding-top: 16px;
+      }
+      .fact .big {
+        font-family: var(--head);
+        font-size: clamp(30px, 3.6vw, 42px);
+        font-weight: 800;
+        color: var(--deep);
+      }
+      :root[data-theme="dark"] .fact .big {
+        color: var(--flame);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .fact .big {
+          color: var(--flame);
+        }
+      }
+      .fact p {
+        color: var(--soft);
+        margin-top: 6px;
+      }
+
+      /* download */
+      .dl {
+        background: linear-gradient(var(--deep), var(--night));
+        color: #fff;
+      }
+      .dl .lead {
+        color: #c9ccf5;
+      }
+      .oses {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+        gap: 18px;
+        margin-top: 40px;
+      }
+      .os {
+        background: #1c2160;
+        border: 2px solid #343a8f;
+        border-radius: 20px;
+        padding: 26px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+      .os.mine {
+        border-color: var(--flame);
+      }
+      .os .tag {
+        align-self: flex-start;
+        font-size: 13px;
+        font-weight: 700;
+        background: var(--flame);
+        color: #1a1300;
+        border-radius: 999px;
+        padding: 2px 10px;
+        display: none;
+      }
+      .os.mine .tag {
+        display: inline-block;
+      }
+      .os h3 {
+        font-size: 26px;
+      }
+      .os .req {
+        color: #c9ccf5;
+        font-size: 15px;
+      }
+      .os .files {
+        display: grid;
+        gap: 10px;
+        margin-top: auto;
+        padding-top: 8px;
+      }
+      .os .files a {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        min-height: 48px;
+        padding: 0 16px;
+        border-radius: 12px;
+        background: #2a3080;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      .os .files a:hover {
+        background: #353ca0;
+      }
+      .os .files a.first {
+        background: var(--flame);
+        color: #1a1300;
+      }
+      .os .files a.first:hover {
+        background: #ffc75a;
+      }
+      .os .files small {
+        font-weight: 400;
+        opacity: 0.8;
+        white-space: nowrap;
+      }
+      .os .note {
+        font-size: 14px;
+        color: #b9bde6;
+      }
+      .more {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px 28px;
+        margin-top: 30px;
+      }
+      .more a {
+        color: var(--flame);
+        font-weight: 600;
+      }
+
+      footer {
+        background: var(--night);
+        color: #c9ccf5;
+        font-size: 14.5px;
+      }
+      footer .wrap {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+        gap: 24px;
+      }
+      footer h3 {
+        color: #fff;
+        font-size: 18px;
+        margin-bottom: 8px;
+      }
+      footer a {
+        color: #fff;
+      }
+      footer .brand {
+        color: #fff;
+        margin-bottom: 8px;
+      }
+    </style>
+  </head>
+  <body>
+    <nav>
+      <div class="wrap">
+        <a class="brand" href="#top"><img src="icon.svg" alt="">Aradhana</a>
+        <div class="links">
+          <a href="#features">Features</a>
+          <a href="#songs">Songs</a>
+          <a href="#bibles">Bibles</a>
+          <a href="#small-churches">Small churches</a>
+          <a href="#download">Download</a>
+        </div>
+        <a class="btn main" href="#download">Download free</a>
+      </div>
+    </nav>
+
+    <header class="band hero" id="top">
+      <div class="wrap">
+        <div>
+          <h1>Worship slides in the languages of India</h1>
+          <div class="words">
+            <span>आराधना</span><span>ஆராதனை</span><span>ആരാധന</span><span>ఆరాధన</span><span>ಆರಾಧನೆ</span
+            ><span>আরাধনা</span><span>ਆਰਾਧਨਾ</span><span>આરાધના</span><span>ଆରାଧନା</span>
+          </div>
+          <p class="lead">
+            Aradhana puts songs, Bible verses and announcements on the projector, the stage screen
+            and the live stream, like ProPresenter or EasyWorship. It comes with twelve Indian
+            Bibles, works in nine Indian languages and needs no internet on Sunday.
+          </p>
+          <div class="cta">
+            <a class="btn main" href="#download"
+              >Download for <span id="os-name">your computer</span></a
+            >
+            <a class="btn ghost" href="#features">See what it does</a>
+          </div>
+          <p class="meta">Free and open source · Windows, Mac and Linux · Version 0.9.1</p>
+        </div>
+        <div class="stage">
+          <div class="glow"></div>
+          <div class="laptop">
+            <div class="screen">
+              <img
+                src="scripture.webp"
+                width="1440"
+                height="900"
+                alt="Aradhana with its menus in Tamil, showing John 3:16–17 from the Tamil Bible ready to go live, and a Tamil song on the live screen"
+              >
+            </div>
+            <div class="base"></div>
+          </div>
+          <img class="diya" src="icon.svg" alt="">
+        </div>
+      </div>
+    </header>
+
+    <section class="band" id="features">
+      <div class="wrap">
+        <h2>Made for churches in India</h2>
+        <p class="lead">
+          Everything a worship team needs on Sunday, in the language your congregation sings and
+          reads.
+        </p>
+        <div class="grid">
+          <div class="card">
+            <div class="sample">यूहन्ना ३:१६</div>
+            <h3>Bible verses in your own script</h3>
+            <p>
+              Type a reference in Hindi, Tamil, Malayalam or any of eleven languages, with Indian or
+              English digits. The book's name shows on screen in the Bible's own language.
+            </p>
+          </div>
+          <div class="card">
+            <div class="sample">12 Bibles</div>
+            <h3>Indian Bibles built in</h3>
+            <p>
+              Twelve complete Bibles in eleven Indian languages come with the app and work with no
+              internet. Show two translations side by side, such as Tamil and English.
+            </p>
+          </div>
+          <div class="card">
+            <div class="sample">தமிழ் · हिन्दी · മലയാളം</div>
+            <h3>Menus in nine Indian languages</h3>
+            <p>
+              Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada or Malayalam, so
+              anyone in the team can run the service.
+            </p>
+          </div>
+          <div class="card">
+            <div class="sample">நன்றி → Nandri</div>
+            <h3>Songs in English letters too</h3>
+            <p>
+              Show each line of a Tamil or Hindi song in English letters as well, so visitors and
+              young people can sing along.
+            </p>
+          </div>
+          <div class="card">
+            <div class="sample">Ctrl + V</div>
+            <h3>Paste a song from any website</h3>
+            <p>
+              Copy the lyrics from Google or a song site and paste: Aradhana tidies them into
+              verses, chorus and slides for you.
+            </p>
+          </div>
+          <div class="card">
+            <div class="sample">அ आ അ అ ಅ</div>
+            <h3>Fonts for every script</h3>
+            <p>
+              The fonts for all nine Indian scripts are built in, so the words look right on any
+              computer, with nothing extra to install.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band alt" id="songs">
+      <div class="wrap row">
+        <div class="text">
+          <h2>Copy a song. Paste. It's ready.</h2>
+          <p class="lead">
+            Lyrics from a website come with ads, links and odd spacing. Aradhana cleans them up and
+            sets them out as slides.
+          </p>
+          <ol class="steps">
+            <li>
+              <b>1</b
+              ><span
+                >Copy the song's words on Google, a lyrics site or a Tamil, Hindi or Malayalam song
+                site.</span
+              >
+            </li>
+            <li>
+              <b>2</b><span>Press <strong>Paste Song</strong>, or Ctrl+V in the song list.</span>
+            </li>
+            <li>
+              <b>3</b
+              ><span
+                >The song opens with Pallavi, Charanam, verses and chorus named, the repeats put in
+                order and long verses split into slides. Check it and save.</span
+              >
+            </li>
+          </ol>
+          <p class="small">
+            The writers, copyright and CCLI number found on the page go into the song's details.
+            Undo gives back the text exactly as you pasted it.
+          </p>
+        </div>
+        <div class="shot">
+          <img
+            src="paste.webp"
+            width="1440"
+            height="900"
+            alt="A Tamil song pasted into Aradhana, set out as Chorus and Verse slides with the order filled in"
+          >
+        </div>
+      </div>
+    </section>
+
+    <section class="band letters">
+      <div class="wrap">
+        <h2>Every song in English letters, if you want</h2>
+        <p class="lead">
+          Turn it on for a song and each line can show in English letters under the original, or
+          instead of it. The spelling follows how worship songs are usually written, and you can
+          correct any word.
+        </p>
+        <div class="pairs">
+          <div class="pair">
+            <div class="in">நன்றி இயேசுவே</div>
+            <div class="out">Nandri yesuve</div>
+            <div class="lang">Tamil</div>
+          </div>
+          <div class="pair">
+            <div class="in">यीशु मसीह</div>
+            <div class="out">Yeeshu maseeh</div>
+            <div class="lang">Hindi</div>
+          </div>
+          <div class="pair">
+            <div class="in">എന്റെ ദൈവം</div>
+            <div class="out">Ente daivam</div>
+            <div class="lang">Malayalam</div>
+          </div>
+          <div class="pair">
+            <div class="in">ఆరాధన</div>
+            <div class="out">Aaraadhana</div>
+            <div class="lang">Telugu</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="bibles">
+      <div class="wrap">
+        <h2>Twelve Bibles of India, included</h2>
+        <p class="lead">
+          Installed with the app, next to the King James Version and the World English Bible.
+          Hundreds more, including Urdu, Nepali and many tribal languages, can be downloaded free
+          from inside the app when you have internet.
+        </p>
+        <div class="bibles" id="bible-list"></div>
+        <p class="small">
+          The Indian Revised Version Bibles are shared by Bridge Connectivity Solutions under the CC
+          BY-SA 4.0 licence, through eBible.org. Each verse on screen carries its copyright line.
+        </p>
+      </div>
+    </section>
+
+    <section class="band alt">
+      <div class="wrap row flip">
+        <div class="text">
+          <h2>Everything for Sunday</h2>
+          <p class="lead">
+            Aradhana is built on SimpleWorship, so it does all the things a worship presenter
+            should.
+          </p>
+          <ul class="ticks">
+            <li>Order of service with preview and live screens</li>
+            <li>Songs with verse and chorus keys (V2, C) to jump around</li>
+            <li>Scripture, two translations side by side</li>
+            <li>PowerPoint and PDF slides, photos, videos and backgrounds</li>
+            <li>Themes, lower thirds, announcements and countdowns</li>
+            <li>A stage screen for the worship leader</li>
+            <li>A phone remote over the church Wi-Fi</li>
+            <li>Outputs for live streaming with OBS, and NDI</li>
+            <li>Brings in songs from EasyWorship, ProPresenter, OpenLP and more</li>
+          </ul>
+        </div>
+        <div class="shot">
+          <img
+            src="live.webp"
+            width="1440"
+            height="900"
+            alt="Aradhana showing a Tamil song in preview and live, with its slides labelled Verse 1 and Chorus"
+          >
+        </div>
+      </div>
+    </section>
+
+    <section class="band" id="small-churches">
+      <div class="wrap">
+        <h2>Good for small and village churches</h2>
+        <p class="lead">You don't need a big budget or a fast connection.</p>
+        <div class="facts">
+          <div class="fact">
+            <div class="big">Free</div>
+            <p>No licence, no subscription and no account, for every church.</p>
+          </div>
+          <div class="fact">
+            <div class="big">Offline</div>
+            <p>
+              Bibles, fonts and songs all work with no internet. The Windows installer can be copied
+              from a pen drive.
+            </p>
+          </div>
+          <div class="fact">
+            <div class="big">4 GB</div>
+            <p>
+              An ordinary laptop with 4 GB of memory is enough, with any projector or TV on HDMI or
+              VGA.
+            </p>
+          </div>
+          <div class="fact">
+            <div class="big">Phone</div>
+            <p>Use a phone as the remote, over the church Wi-Fi or a phone's hotspot.</p>
+          </div>
+        </div>
+        <p class="small">
+          Needs a 64-bit computer: Windows 10 or 11, macOS 11 or newer, or Linux. An older Windows 7
+          computer can often run it after installing free Linux, such as Linux Mint.
+        </p>
+      </div>
+    </section>
+
+    <section class="band dl" id="download">
+      <div class="wrap">
+        <h2>Download Aradhana</h2>
+        <p class="lead">Free for every church. Choose your computer.</p>
+        <div class="oses" id="oses"></div>
+        <div class="more">
+          <a href="https://github.com/samuelkaruppiahywam/aradhana/releases/latest"
+            >All downloads and release notes</a
+          >
+          <a href="https://github.com/samuelkaruppiahywam/aradhana">Source code</a>
+        </div>
+      </div>
+    </section>
+
+    <footer class="band">
+      <div class="wrap">
+        <div>
+          <a class="brand" href="#top"><img src="icon.svg" alt="">Aradhana</a>
+          <p>
+            Aradhana (आराधना) means worship. Free software under the GNU General Public License
+            v3.0.
+          </p>
+        </div>
+        <div>
+          <h3>Built on</h3>
+          <p>
+            <a href="https://github.com/brvhprince/simpleworship">SimpleWorship</a>
+            by Prince Takyi Akomea and its contributors. Aradhana is a separate project, not made or
+            endorsed by SimpleWorship.
+          </p>
+        </div>
+        <div>
+          <h3>Thanks to</h3>
+          <p>
+            Bridge Connectivity Solutions and <a href="https://ebible.org">eBible.org</a> for the
+            Indian Revised Version Bibles, and Google's Noto fonts (SIL Open Font License).
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      {
+        const bibles = [
+          ["Hindi", "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी", "HIN-IRV"],
+          ["Marathi", "इंडियन रीवाइज्ड वर्जन (IRV) मराठी", "MAR-IRV"],
+          ["Bengali", "ইন্ডিয়ান রিভাইজড ভার্সন (IRV) বেঙ্গলী", "BEN-IRV"],
+          ["Assamese", "ইণ্ডিয়ান ৰিভাইচ ভাৰচন (IRV) আচামিচ", "ASM-IRV"],
+          ["Gujarati", "ઇન્ડિયન રીવાઇઝ્ડ વર્ઝન ગુજરાતી", "GUJ-IRV"],
+          ["Punjabi", "ਇੰਡਿਅਨ ਰਿਵਾਇਜ਼ਡ ਵਰਜ਼ਨ (IRV) ਪੰਜਾਬੀ", "PAN-IRV"],
+          ["Odia", "ଇଣ୍ଡିୟାନ ରିୱାଇସ୍ଡ୍ ୱରସନ୍ ଓଡିଆ", "ORY-IRV"],
+          ["Tamil", "இண்டியன் ரிவைஸ்டு வெர்ஸன் (IRV) தமிழ்", "TAM-IRV"],
+          ["Telugu", "ఇండియన్ రివైజ్డ్ వెర్షన్ (IRV) తెలుగు", "TEL-IRV"],
+          ["Kannada", "ಇಂಡಿಯನ್ ರಿವೈಜ್ಡ್ ವರ್ಸನ್ (IRV) ಕನ್ನಡ", "KAN-IRV"],
+          ["Malayalam", "ഇന്ത്യൻ റിവൈസ്ഡ് വേർഷൻ (IRV) മലയാളം", "MAL-IRV"],
+          ["Malayalam", "സത്യവേദപുസ്തകം 1910", "MAL-1910"],
+        ];
+        document.getElementById("bible-list").innerHTML = bibles
+          .map(
+            ([l, n, s]) =>
+              `<div class="bible"><span class="n">${n}</span><span class="s">${s}</span><span class="l">${l}</span></div>`,
+          )
+          .join("");
+
+        const base = "https://github.com/samuelkaruppiahywam/aradhana/releases/download/v0.9.1/";
+        const oses = [
+          {
+            id: "windows",
+            name: "Windows",
+            req: "Windows 10 or 11, 64-bit",
+            files: [
+              ["Installer (.exe)", "Aradhana_0.9.1_x64-setup.exe", "about 190 MB"],
+              ["For IT-managed PCs (.msi)", "Aradhana_0.9.1_x64_en-US.msi", "about 190 MB"],
+            ],
+            note: "Installs with no internet. Windows may say “Windows protected your PC”: click More info, then Run anyway.",
+          },
+          {
+            id: "mac",
+            name: "Mac",
+            req: "macOS 11 or newer, Apple Silicon or Intel",
+            files: [["Disk image (.dmg)", "Aradhana_0.9.1_universal.dmg", "about 105 MB"]],
+            note: "The first time, right-click the app, choose Open, then Open again.",
+          },
+          {
+            id: "linux",
+            name: "Linux",
+            req: "64-bit Ubuntu, Linux Mint, Debian, Fedora, or a Chromebook with Linux turned on",
+            files: [
+              ["Ubuntu, Mint, Chromebook (.deb)", "Aradhana_0.9.1_amd64.deb", "53 MB"],
+              ["Fedora (.rpm)", "Aradhana-0.9.1-1.x86_64.rpm", "53 MB"],
+              ["Any Linux (.AppImage)", "Aradhana_0.9.1_amd64.AppImage", "127 MB"],
+            ],
+            note: "The .AppImage runs without installing: make it executable and open it.",
+          },
+        ];
+        const ua = navigator.userAgent;
+        const mine = /Windows/.test(ua)
+          ? "windows"
+          : /Mac/.test(ua) && !/iPhone|iPad/.test(ua)
+            ? "mac"
+            : /Linux|CrOS/.test(ua) && !/Android/.test(ua)
+              ? "linux"
+              : "";
+        document.getElementById("oses").innerHTML = oses
+          .map(
+            (o) => `<div class="os${o.id === mine ? " mine" : ""}" id="dl-${o.id}">
+      <span class="tag">Your computer</span>
+      <h3>${o.name}</h3>
+      <p class="req">${o.req}</p>
+      <p class="note">${o.note}</p>
+      <div class="files">${o.files
+        .map(
+          ([label, file, size], i) =>
+            `<a class="${i === 0 ? "first" : ""}" href="${base}${file}">${label}<small>${size}</small></a>`,
+        )
+        .join("")}</div>
+    </div>`,
+          )
+          .join("");
+        const found = oses.find((o) => o.id === mine);
+        if (found) {
+          document.getElementById("os-name").textContent = found.name;
+          document.querySelector(".hero .btn.main").setAttribute("href", "#dl-" + found.id);
+        }
+      }
+    </script>
+  </body>
+</html>
