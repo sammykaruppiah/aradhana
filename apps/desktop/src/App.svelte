@@ -5,7 +5,7 @@
   (see `src-tauri/src/windows.rs`). Without a view it is the operator window.
 -->
 <script lang="ts">
-  import { i18n } from "@simpleworship/i18n";
+  import { i18n, isRightToLeft } from "@simpleworship/i18n";
   import type { MediaFolderPaths, MediaRef } from "@simpleworship/protocol";
   import { setCameraUse, setFileFitLookup, setMediaUrls } from "@simpleworship/renderer";
   import { convertFileSrc } from "@tauri-apps/api/core";
@@ -62,6 +62,13 @@
     live: view !== "ndi" && view !== "stage" && !host.joined,
     placeholder: view === "operator",
     explain: view === "operator",
+  });
+
+  // Urdu is laid out right to left, in the operator window only: the
+  // screens, stage display and stream show slides as their themes say.
+  $effect(() => {
+    if (view !== "operator") return;
+    document.documentElement.dir = isRightToLeft(i18n.language) ? "rtl" : "ltr";
   });
 
   // A language chosen in Settings reaches every window (the stage display

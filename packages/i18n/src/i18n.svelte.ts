@@ -14,6 +14,7 @@
  *   once (the text is reactive), including the menus.
  */
 
+import as from "./messages/as.json";
 import bn from "./messages/bn.json";
 import en from "./messages/en.json";
 import fr from "./messages/fr.json";
@@ -22,10 +23,12 @@ import hi from "./messages/hi.json";
 import kn from "./messages/kn.json";
 import ml from "./messages/ml.json";
 import mr from "./messages/mr.json";
+import or from "./messages/or.json";
 import pa from "./messages/pa.json";
 import ta from "./messages/ta.json";
 import te from "./messages/te.json";
 import tw from "./messages/tw.json";
+import ur from "./messages/ur.json";
 
 /** A message: plain text, or different text for one and for many. */
 type Message = string | { one?: string; other: string };
@@ -43,6 +46,8 @@ export const LANGUAGES = [
   { code: "tw", name: "Twi" },
   { code: "hi", name: "हिन्दी" },
   { code: "bn", name: "বাংলা" },
+  { code: "as", name: "অসমীয়া" },
+  { code: "or", name: "ଓଡ଼ିଆ" },
   { code: "mr", name: "मराठी" },
   { code: "gu", name: "ગુજરાતી" },
   { code: "pa", name: "ਪੰਜਾਬੀ" },
@@ -50,6 +55,7 @@ export const LANGUAGES = [
   { code: "te", name: "తెలుగు" },
   { code: "kn", name: "ಕನ್ನಡ" },
   { code: "ml", name: "മലയാളം" },
+  { code: "ur", name: "اردو" },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]["code"];
@@ -60,6 +66,8 @@ const catalogs: Record<Language, Partial<Record<string, Message>>> = {
   tw,
   hi,
   bn,
+  as,
+  or,
   mr,
   gu,
   pa,
@@ -67,6 +75,7 @@ const catalogs: Record<Language, Partial<Record<string, Message>>> = {
   te,
   kn,
   ml,
+  ur,
 };
 
 /**
@@ -79,6 +88,8 @@ const PLURAL_LOCALES: Record<Language, string> = {
   tw: "ak",
   hi: "hi",
   bn: "bn",
+  as: "as",
+  or: "or",
   mr: "mr",
   gu: "gu",
   pa: "pa",
@@ -86,7 +97,16 @@ const PLURAL_LOCALES: Record<Language, string> = {
   te: "te",
   kn: "kn",
   ml: "ml",
+  ur: "ur",
 };
+
+/** Languages written from right to left. */
+const RIGHT_TO_LEFT: readonly Language[] = ["ur"];
+
+/** Whether a language is written from right to left (Urdu). */
+export function isRightToLeft(language: Language): boolean {
+  return RIGHT_TO_LEFT.includes(language);
+}
 
 /** Remembered on this computer (shared by all of its windows). */
 const STORAGE_KEY = "aradhana.language";

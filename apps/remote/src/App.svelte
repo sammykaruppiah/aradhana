@@ -13,7 +13,7 @@
   | Mirror         | the stage display (mirrors are meant for computers) |
 -->
 <script lang="ts">
-  import { i18n, type MessageKey, t } from "@simpleworship/i18n";
+  import { i18n, isRightToLeft, type MessageKey, t } from "@simpleworship/i18n";
   import type { Role } from "@simpleworship/protocol";
   import { setCameraUse, setMediaUrls } from "@simpleworship/renderer";
   import { onMount } from "svelte";
@@ -61,6 +61,11 @@
 
   // A camera belongs to the computer: phones show its symbol and name.
   setCameraUse({ live: false, placeholder: true, explain: false });
+
+  // Urdu is laid out right to left; slides keep their own layout.
+  $effect(() => {
+    document.documentElement.dir = isRightToLeft(i18n.language) ? "rtl" : "ltr";
+  });
 
   onMount(() => {
     const stop = i18n.listen();

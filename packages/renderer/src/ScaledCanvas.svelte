@@ -32,7 +32,10 @@
   );
 </script>
 
+<!-- A slide is laid out as the screens show it, left to right, even in
+     a window whose interface is in Urdu (right to left). -->
 <div
+  dir="ltr"
   class="viewport {fit}"
   style:background={background}
   bind:clientWidth={width}
