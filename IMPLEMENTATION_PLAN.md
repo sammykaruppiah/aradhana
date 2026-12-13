@@ -68,33 +68,46 @@ Order follows risk to a church's data first, then security, then support.
 | 1.12 | Help › Save Troubleshooting Report… (offline, home folder shortened to `~`) | – | Unit tests for redaction and log tail; real app saves a report | Done |
 | 1.13 | Pin workflow actions to commit SHAs (+ Dependabot for actions) | – | Every `uses:` pinned | Blocked here: this session may not read other repositories; steps in progress file |
 | 1.14 | Phone service on private addresses only; token out of URLs | – | Test on a real phone over Wi-Fi | Needs hardware verification |
-| 1.15 | Role-filtered events to phones | – | Integration test: Stage device doesn't get notes | Pending |
-| 1.16 | Undo for removing schedule items (done); restore for deleted songs (pending) | – | Frontend tests; real app | Half done |
+| 1.15 | Role-filtered events to phones | – | Integration test: Stage device doesn't get notes | Deferred: risks breaking the role screens; only operator-approved devices connect (see progress file) |
+| 1.16 | Undo for removing schedule items and for deleting songs | – | Frontend + DB tests; real app | Done (both verified in the release build) |
 | 1.17 | Notice a projector unplugged / plugged in during a service | – | Needs a real second display | Pending (hardware) |
-| 1.18 | Licensing check: third-party notices for bundled Bibles, fonts and crates | – | A generated notices file is in each installer | Pending |
+| 1.18 | Licensing check: third-party notices for bundled Bibles, fonts and crates | – | A generated notices file is in each installer | Done: `THIRD_PARTY_NOTICES.md` (632 crates, 87 JS packages, no incompatible licence), bundled, checked in CI |
 | 1.19 | Update signing key, code signing, notarisation | Maintainer | Exact steps in `docs/releasing.md` | Maintainer action |
 
-## Phase 2: Indian-language excellence (next)
+## Phase 2: Indian-language excellence
 
-1. **Phonetic song search**: a second full-text index of each song's
-   Latin transliteration (`sw_core::transliterate::to_latin`), kept
-   outside the numbered migrations like other Aradhana columns, searched
-   together with the normal index. Acceptance: "Nandri Yesuve" and "nanri
-   yesuve" find the Tamil-script song; ranking keeps exact-script matches
-   first; rebuilding for 5,000 songs takes under 2 s.
-2. Fuzzy Latin matching for common spelling variants (zh/l, th/t, double
-   vowels), tested on real song titles.
-3. Scripture phrase search in Indian scripts, with the same index trick.
-4. Assamese and Odia interfaces (machine-drafted, marked for review);
-   Urdu with right-to-left layout.
-5. Two-language slides (Indian script + Latin) as a theme option.
+| # | Task | Acceptance criteria | Status |
+| --- | --- | --- | --- |
+| 2.1 | Phonetic song search: a second FTS index of each song's Latin key, outside the numbered migrations | "nanri yesuve" finds the Tamil-script song; exact matches first; 5,000 songs rebuilt in under 2 s | Done: 0.26 s rebuild, 8 ms search for 5,000 songs; verified in the release build |
+| 2.2 | Fuzzy Latin matching (zh/l, th/t, aa/a, ee/i, doubled letters, d/t g/k b/p) | Tests on real spellings | Done (`sw_core::phonetic`). Limit: Hindi यीशु is keyed *yisu*, so "yeshu" finds Tamil/Malayalam spellings but not Hindi |
+| 2.3 | Scripture phrase search in Indian scripts | Phrases typed in Tamil/Hindi find verses | Done: query words stay whole (`fts::is_word_char`); typed Indic search already worked because SQLite splits at the virama too. Phonetic verse search not planned (index size) |
+| 2.4 | Assamese, Odia, Urdu interfaces; Urdu right to left | 100% in i18n check; RTL in operator window and phones only | Done (machine drafts awaiting review); verified in the release build |
+| 2.5 | Two-language slides (script + Latin) | – | Already there per song (English letters under each line); a per-theme option is not done |
 
-## Phase 3–5 (later)
+## Phase 3: operator experience
 
-Operator experience (beginner mode, automatic text sizing, portable
-service bundles, musician view, wireless displays, remote improvements),
-then the website and community pieces, then integrations. Each will get
-its own table here when Phase 2 is done.
+| # | Task | Status |
+| --- | --- | --- |
+| 3.1 | Automatic text sizing | Already in SimpleWorship (`packages/renderer/src/autofit.ts`, shrink to fit and optional scale up); no change needed |
+| 3.2 | Beginner mode | Done: Settings › Simple layout (toolbar and library trimmed; anything switched on keeps its button). Verified in the release build |
+| 3.3 | Service portability | Already there: `.sws` schedules and `.swpack` packs with media; this round made importing them safer (1.6, 1.7) |
+| 3.4 | Musician mode | Done: chord sheets per song (kept from pasted chord sheets and ChordPro files), transpose in the editor, chords for the live section on the stage display. Verified in the release build. Not yet: chords on the phone stage view |
+| 3.5 | Wireless displays | Not done: the stream browser source and phone stage view already work over Wi-Fi; casting (Chromecast/Miracast) needs hardware to test |
+| 3.6 | Remote improvements | Not done this round |
+
+## Phase 4: website and community
+
+Done on the branch: README sections for every new feature; translators'
+guide (how a native speaker can help without coding); CHANGELOG
+"Unreleased" section; issue templates (problem with troubleshooting
+report, wrong word, idea); a website section "Coming in the next
+version", worded so it stays true until the release. Not deployed.
+
+## Phase 5: integrations
+
+Not started. Candidates that keep the rules (offline, no accounts): OBS
+WebSocket scene switching from the operator window, MIDI/Stream Deck
+keys, OpenLP/ProPresenter song export.
 
 ## Risks
 
@@ -107,3 +120,13 @@ its own table here when Phase 2 is done.
   to its own host (both current pages do); a reverse proxy that rewrites
   `Host` would need care.
 - **Restores restart the app**: refused while anything is live.
+- **First start after boot on a slow disk**: on this test machine a cold
+  start took about 47 s, with the app waiting on the disk; started again
+  straight after, it took 1.5 s. The start-up soundness check reads the
+  whole 210 MB library, so it is probably most of that, but loading the
+  WebView's libraries cold also waits on the disk; this was not measured
+  apart. Worth timing on a real church laptop. If slow, `quick_check`
+  could run after the window shows, or only after an unclean shutdown.
+- **Chord sheets are free text**: a heading the parser does not know
+  shows the whole sheet, or none for that section; the stage display
+  then falls back to the words.
