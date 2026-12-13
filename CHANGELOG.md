@@ -10,6 +10,11 @@ update.
 Not yet in a release. When the next version is made, this section becomes
 its notes (see docs/releasing.md).
 
+## 0.10.0 (13 December 2026)
+
+Chords for the musicians, three more Indian languages, finding songs by
+how they sound, and backups of your library.
+
 - **Assamese, Odia and Urdu interfaces** (Settings › Language), now twelve
   Indian languages. Urdu lays out the operator window and the phone remote
   right to left. All are machine drafts awaiting native speakers' review.
@@ -34,6 +39,10 @@ its notes (see docs/releasing.md).
   refused, and importing a service never overwrites media already there.
 - The phone remote refuses connections from web pages on other sites.
 - Each release lists SHA-256 checksums of its downloads (SHA256SUMS.txt).
+- **Linux:** the .deb now installs on Ubuntu with Ubuntu Pro switched on,
+  and shows a description in the App Center. Install it from Terminal with
+  `sudo apt install ./Aradhana_0.10.0_amd64.deb`. Ubuntu 22.04, Linux
+  Mint 21 or Debian 12 or newer is needed.
 
 ## 0.9.1 (13 December 2026)
 
