@@ -29,8 +29,6 @@ issues: https://github.com/sammykaruppiah/aradhana/issues
 icon: apps/desktop/src-tauri/icons/128x128@2x.png
 grade: stable
 confinement: strict
-# Faster first start than the default xz, for a little more download.
-compression: lzo
 architectures:
   - build-on: amd64
 
@@ -77,6 +75,14 @@ parts:
       - gstreamer1.0-pulseaudio
       - libasound2
       - libasound2-plugins
+    # Graphics drivers come from the gnome extension's runtime, matched to
+    # the computer; copies pulled in with WebKitGTK and GStreamer would
+    # shadow them.
+    prime:
+      - -usr/lib/*/dri
+      - -usr/lib/*/libEGL_mesa.so*
+      - -usr/lib/*/libGLX_mesa.so*
+      - -usr/lib/*/vdpau
     override-build: |
       craftctl default
       # A snap's menu entry needs the icon's full path.
