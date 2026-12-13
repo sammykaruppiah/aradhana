@@ -157,10 +157,17 @@ fn read_book(records: &[Record], text: &[u8]) -> Vec<VerseText> {
         .collect()
 }
 
+/// A chapter, or a whole book, is far smaller than this: a damaged or
+/// crafted stream stops here instead of filling the memory.
+const MAX_DECOMPRESSED_BYTES: u64 = 256 * 1024 * 1024;
+
 fn decompress(stream: &[u8]) -> Option<Vec<u8>> {
     let mut text = Vec::new();
-    ZlibDecoder::new(stream).read_to_end(&mut text).ok()?;
-    Some(text)
+    ZlibDecoder::new(stream)
+        .take(MAX_DECOMPRESSED_BYTES + 1)
+        .read_to_end(&mut text)
+        .ok()?;
+    (text.len() as u64 <= MAX_DECOMPRESSED_BYTES).then_some(text)
 }
 
 fn open_read_only(path: &Path) -> rusqlite::Result<Connection> {

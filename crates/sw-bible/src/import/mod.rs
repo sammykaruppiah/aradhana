@@ -192,12 +192,19 @@ pub fn detect(file_name: &str, text: &str) -> Option<Format> {
     }
 }
 
+/// A whole Bible's text is a few megabytes, even with notes: limits far
+/// above that, so a crafted zip cannot fill the memory.
+const MAX_ZIP_ENTRY_BYTES: u64 = 128 * 1024 * 1024;
+const MAX_ZIP_TOTAL_BYTES: u64 = 512 * 1024 * 1024;
+const TOO_LARGE: &str = "it unpacks to far more than any Bible (damaged, or not a Bible)";
+
 /// Reads every file in a zip, skipping folders and macOS metadata.
 fn unzip(bytes: &[u8]) -> Result<Vec<SourceFile>, ImportError> {
     let zip_error = |error: zip::result::ZipError| ImportError::Zip(error.to_string());
     let mut archive = zip::ZipArchive::new(Cursor::new(bytes)).map_err(zip_error)?;
 
     let mut files = Vec::new();
+    let mut total = 0u64;
     for index in 0..archive.len() {
         let mut entry = archive.by_index(index).map_err(zip_error)?;
         let name = entry.name().map_err(zip_error)?.into_owned();
@@ -206,8 +213,14 @@ fn unzip(bytes: &[u8]) -> Result<Vec<SourceFile>, ImportError> {
         }
         let mut contents = Vec::new();
         entry
+            .by_ref()
+            .take(MAX_ZIP_ENTRY_BYTES + 1)
             .read_to_end(&mut contents)
             .map_err(|error| ImportError::Zip(error.to_string()))?;
+        total += contents.len() as u64;
+        if contents.len() as u64 > MAX_ZIP_ENTRY_BYTES || total > MAX_ZIP_TOTAL_BYTES {
+            return Err(ImportError::Zip(TOO_LARGE.into()));
+        }
         files.push(SourceFile {
             name,
             text: decode(&contents),

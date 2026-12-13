@@ -30,7 +30,7 @@ use thiserror::Error;
 use zip::write::SimpleFileOptions;
 use zip::{CompressionMethod, ZipArchive, ZipWriter};
 
-use crate::schedule_file::is_plain_file_name;
+use crate::schedule_file::{CopyError, copy_entry, is_plain_file_name};
 
 /// The newest format version this build reads and writes.
 pub const PACK_FORMAT_VERSION: u32 = 1;
@@ -186,7 +186,12 @@ impl<R: Read + Seek> PackReader<R> {
             .archive
             .by_name(&format!("{MEDIA_FOLDER}{file}"))
             .map_err(PackFileError::io)?;
-        std::io::copy(&mut entry, out).map_err(PackFileError::io)
+        copy_entry(&mut entry, out).map_err(|error| match error {
+            CopyError::TooLarge => {
+                PackFileError::io("a media file in it is damaged or far too large to be real")
+            }
+            CopyError::Io(error) => PackFileError::io(error),
+        })
     }
 }
 

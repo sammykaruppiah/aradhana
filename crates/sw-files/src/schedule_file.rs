@@ -111,6 +111,11 @@ pub enum ScheduleFileError {
     /// Reading or writing the archive failed.
     #[error("could not read or write the schedule file: {0}")]
     Io(String),
+
+    /// A part of the file unpacks to far more than any real schedule holds
+    /// (a damaged or crafted file).
+    #[error("this schedule file is damaged or far too large to be real")]
+    TooLarge,
 }
 
 impl ScheduleFileError {
@@ -149,8 +154,13 @@ impl<R: Read + Seek> ScheduleReader<R> {
             .map_err(|_| ScheduleFileError::NotASchedule)?;
         let mut json = Vec::new();
         entry
+            .by_ref()
+            .take(MAX_JSON_BYTES + 1)
             .read_to_end(&mut json)
             .map_err(|_| ScheduleFileError::NotASchedule)?;
+        if json.len() as u64 > MAX_JSON_BYTES {
+            return Err(ScheduleFileError::TooLarge);
+        }
 
         // Check the version before parsing the rest, so a newer file gives
         // the "please update" message rather than a confusing parse error.
@@ -199,8 +209,45 @@ impl<R: Read + Seek> ScheduleReader<R> {
             .archive
             .by_name(&format!("{MEDIA_FOLDER}{file}"))
             .map_err(ScheduleFileError::io)?;
-        std::io::copy(&mut entry, out).map_err(ScheduleFileError::io)
+        copy_entry(&mut entry, out).map_err(|error| match error {
+            CopyError::TooLarge => ScheduleFileError::TooLarge,
+            CopyError::Io(error) => ScheduleFileError::io(error),
+        })
     }
+}
+
+/// The largest `schedule.json` read: far more than any real schedule
+/// needs, and small enough that a crafted one cannot fill the memory.
+const MAX_JSON_BYTES: u64 = 32 * 1024 * 1024;
+
+/// Embedded media larger than this is checked for an impossible
+/// compression ratio (photos and videos hardly compress).
+const RATIO_CHECKED_FROM: u64 = 64 * 1024 * 1024;
+const MAX_RATIO: u64 = 100;
+
+/// Why [`copy_entry`] stopped.
+pub(crate) enum CopyError {
+    /// The entry unpacks to far more than its packed size allows for media.
+    TooLarge,
+    Io(std::io::Error),
+}
+
+/// Copies one embedded media file out of an archive, refusing one that
+/// unpacks to far more than real media would (a "zip bomb" that would fill
+/// the disk), and never writing more than the size the archive declares.
+pub(crate) fn copy_entry<R: Read>(
+    entry: &mut zip::read::ZipFile<'_, R>,
+    out: &mut impl Write,
+) -> Result<u64, CopyError> {
+    let size = entry.size();
+    if size > RATIO_CHECKED_FROM && size / entry.compressed_size().max(1) > MAX_RATIO {
+        return Err(CopyError::TooLarge);
+    }
+    let copied = std::io::copy(&mut entry.by_ref().take(size + 1), out).map_err(CopyError::Io)?;
+    if copied > size {
+        return Err(CopyError::TooLarge);
+    }
+    Ok(copied)
 }
 
 /// A media file name must be a single name: no folders, no `..` and no
@@ -325,6 +372,56 @@ mod tests {
             .unwrap();
         archive.write_all(json.as_bytes()).unwrap();
         archive.finish().unwrap().into_inner()
+    }
+
+    #[test]
+    fn refuses_media_that_unpacks_to_far_more_than_its_size() {
+        // 80 MB of zeros packs into well under 1 MB: not a real photo.
+        let mut archive = ZipWriter::new(Cursor::new(Vec::new()));
+        let mut contents = Vec::new();
+        ZipArchive::new(Cursor::new(write_schedule(&sample_schedule()).unwrap()))
+            .unwrap()
+            .by_name(SCHEDULE_ENTRY)
+            .unwrap()
+            .read_to_end(&mut contents)
+            .unwrap();
+        archive
+            .start_file(SCHEDULE_ENTRY, SimpleFileOptions::default())
+            .unwrap();
+        archive.write_all(&contents).unwrap();
+        let deflated = SimpleFileOptions::default().compression_method(CompressionMethod::Deflated);
+        archive
+            .start_file(format!("{MEDIA_FOLDER}bomb.jpg"), deflated)
+            .unwrap();
+        let zeros = vec![0u8; 1024 * 1024];
+        for _ in 0..80 {
+            archive.write_all(&zeros).unwrap();
+        }
+        archive
+            .start_file(format!("{MEDIA_FOLDER}small.jpg"), deflated)
+            .unwrap();
+        archive.write_all(&[0u8; 4096]).unwrap();
+        let bytes = archive.finish().unwrap().into_inner();
+
+        let mut reader = ScheduleReader::new(Cursor::new(bytes)).unwrap();
+        let mut out = Vec::new();
+        assert!(matches!(
+            reader.copy_media("bomb.jpg", &mut out),
+            Err(ScheduleFileError::TooLarge)
+        ));
+        assert!(out.is_empty());
+        // Small files compress well too, and are fine.
+        assert_eq!(reader.copy_media("small.jpg", &mut out).unwrap(), 4096);
+    }
+
+    #[test]
+    fn refuses_a_schedule_description_larger_than_any_real_one() {
+        let padding = " ".repeat(MAX_JSON_BYTES as usize + 10);
+        let bytes = archive_with(&format!("{{\"formatVersion\": 1{padding}}}"));
+        assert!(matches!(
+            read_schedule(&bytes),
+            Err(ScheduleFileError::TooLarge)
+        ));
     }
 
     #[test]

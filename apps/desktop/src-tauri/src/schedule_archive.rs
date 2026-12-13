@@ -155,11 +155,117 @@ pub fn read(
         let missing = database.media().get(item.id)?.is_none();
         if missing && embedded.contains(&item.file) {
             let destination = folders.media.join(&item.file);
-            let mut out = BufWriter::new(File::create(&destination)?);
-            reader.copy_media(&item.file, &mut out)?;
+            // Never over a file already in the library: a schedule file
+            // must not be able to replace another picture or video.
+            let file = match File::create_new(&destination) {
+                Ok(file) => file,
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
+                    log::warn!(
+                        "schedule import: kept the existing media file {}",
+                        item.file
+                    );
+                    continue;
+                }
+                Err(error) => return Err(error.into()),
+            };
+            let copied = (|| -> AppResult<()> {
+                let mut out = BufWriter::new(file);
+                reader.copy_media(&item.file, &mut out)?;
+                out.into_inner()
+                    .map_err(|error| error.into_error())?
+                    .sync_all()?;
+                Ok(())
+            })();
+            if let Err(error) = copied {
+                let _ = std::fs::remove_file(&destination);
+                return Err(error);
+            }
             database.media().save(item)?;
         }
     }
 
     Ok((contents.schedule, themes_added))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sw_core::{Id, MediaKind, MediaScaling};
+
+    fn picture(file: &str) -> MediaItem {
+        MediaItem {
+            id: Id::new(),
+            kind: MediaKind::Image,
+            name: "Sunrise".into(),
+            file: file.into(),
+            width: None,
+            height: None,
+            duration_ms: None,
+            size_bytes: 0,
+            created_at: 0,
+            collection: None,
+            scaling: MediaScaling::Automatic,
+        }
+    }
+
+    fn folders(root: &Path) -> MediaFolders {
+        let folders = MediaFolders {
+            media: root.join("media"),
+            thumbnails: root.join("thumbnails"),
+        };
+        std::fs::create_dir_all(&folders.media).unwrap();
+        std::fs::create_dir_all(&folders.thumbnails).unwrap();
+        folders
+    }
+
+    /// A `.sws` from another computer carrying `items`, each file holding
+    /// `bytes`.
+    fn schedule_with(dir: &Path, items: &[MediaItem], bytes: &[u8]) -> std::path::PathBuf {
+        let theirs = folders(&dir.join("theirs"));
+        for item in items {
+            std::fs::write(theirs.media.join(&item.file), bytes).unwrap();
+        }
+        let contents = ScheduleContents {
+            schedule: Schedule::default(),
+            themes: Vec::new(),
+            media: items.to_vec(),
+        };
+        let path = dir.join("service.sws");
+        write(&path, &contents, &theirs, true).unwrap();
+        path
+    }
+
+    #[test]
+    fn adds_the_media_this_computer_lacks() {
+        let dir = tempfile::tempdir().unwrap();
+        let item = picture("new.jpg");
+        let path = schedule_with(dir.path(), std::slice::from_ref(&item), b"PICTURE");
+        let mine = folders(&dir.path().join("mine"));
+        let database = Database::open_in_memory().unwrap();
+
+        read(&path, &database, &mine).unwrap();
+        assert_eq!(
+            std::fs::read(mine.media.join("new.jpg")).unwrap(),
+            b"PICTURE"
+        );
+        assert!(database.media().get(item.id).unwrap().is_some());
+    }
+
+    #[test]
+    fn never_writes_over_a_file_already_in_the_library() {
+        let dir = tempfile::tempdir().unwrap();
+        // Same file name as one of mine, but a different (unknown) item.
+        let intruder = picture("mine.jpg");
+        let path = schedule_with(dir.path(), std::slice::from_ref(&intruder), b"REPLACED");
+        let mine = folders(&dir.path().join("mine"));
+        std::fs::write(mine.media.join("mine.jpg"), b"ORIGINAL").unwrap();
+        let database = Database::open_in_memory().unwrap();
+
+        read(&path, &database, &mine).unwrap();
+        assert_eq!(
+            std::fs::read(mine.media.join("mine.jpg")).unwrap(),
+            b"ORIGINAL"
+        );
+        assert!(database.media().get(intruder.id).unwrap().is_none());
+    }
 }

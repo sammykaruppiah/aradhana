@@ -29,5 +29,7 @@
     line-height: 1.5;
     /* A message may be several lines (one per thing an import added). */
     white-space: pre-line;
+    /* A long file path breaks onto the next line instead of running out. */
+    overflow-wrap: anywhere;
   }
 </style>
