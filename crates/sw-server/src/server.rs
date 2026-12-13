@@ -825,7 +825,7 @@ mod tests {
         };
         let host = (header::HOST, "192.168.1.20:7070");
         // Another Aradhana, or a test: no Origin at all.
-        assert!(same_origin(&headers(&[host.clone()])));
+        assert!(same_origin(&headers(std::slice::from_ref(&host))));
         // The phone remote, served by this computer.
         assert!(same_origin(&headers(&[
             host.clone(),
