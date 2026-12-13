@@ -24,6 +24,7 @@ schedule and theme-pack files stay compatible both ways.
 | Guessing an imported Bible's language from its script | `crates/sw-bible/src/import/mod.rs` (`guess_language`) |
 | A translation's language carried to slides, captions and schedule items | `crates/sw-core/src/scripture.rs` (`TranslationText::language`, `reference`) |
 | Twelve bundled Bibles of India | `resources/bibles/`, `apps/desktop/src-tauri/src/bibles.rs`, `tauri.conf.json` |
+| Lyrics pasted from a website set out as slides (Paste Song, Ctrl+V in the song list, Set Out as Slides); plain-text imports use it too | `crates/sw-import/src/paste.rs`, `formats/plain.rs`, `SongsTab.svelte`, `SongEditor.svelte` |
 | Songs in Indian scripts shown in English letters (under each line or instead); stored in `songs.transliteration`, a column added outside the numbered migrations | `crates/sw-core/src/transliterate.rs`, `song.rs` (`display_sections`), `crates/sw-db/src/aradhana.rs`, `SongEditor.svelte` |
 | Noto Sans for the Indian scripts, used after every theme font | `packages/renderer/fonts/`, `packages/renderer/src/styles.ts`, `packages/ui/src/tokens.css` |
 | Interface in Hindi, Bengali, Marathi, Gujarati, Punjabi, Tamil, Telugu, Kannada, Malayalam | `packages/i18n/src/messages/*.json`, `packages/i18n/src/i18n.svelte.ts` |

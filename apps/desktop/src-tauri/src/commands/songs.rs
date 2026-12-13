@@ -75,6 +75,13 @@ pub fn song_transliterate(lyrics: String, mode: Transliteration) -> String {
     sw_core::transliterate::apply(&lyrics, mode)
 }
 
+/// Sets out lyrics copied from a web page as a song: section names, slides,
+/// and the details found in the text (see `sw_import::paste`).
+#[tauri::command]
+pub fn song_tidy_pasted(text: String) -> sw_import::ImportedSong {
+    sw_import::paste::tidy(&text)
+}
+
 /// Loads a song from the library into the preview pane.
 #[tauri::command]
 pub fn song_show_in_preview(app: AppHandle, state: State<'_, AppState>, id: Id) -> AppResult<()> {

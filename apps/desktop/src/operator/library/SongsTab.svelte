@@ -6,6 +6,9 @@
   - ↑/↓ move through the results; Enter or double-click sends the song to
     the preview pane.
   - Drag a song onto the schedule, or use “Add to Schedule”.
+  - Paste Song, or ⌘/Ctrl+V anywhere in the song list (the search box
+    too), makes a new song from lyrics copied from a website, already set
+    out as slides.
   - With the assistant on, Ask AI finds songs from a description ("the
     song about the blood that never loses its power"): the assistant names
     songs, and they are looked up in this library.
@@ -20,6 +23,7 @@
     newSong,
     searchSongs,
     showSongInPreview,
+    tidyPastedLyrics,
   } from "../../lib/api.ts";
   import { assistant } from "../../lib/assistant.svelte.ts";
   import { showContextMenu } from "../../lib/context-menu.ts";
@@ -29,6 +33,7 @@
   import { importer } from "../../lib/importer.svelte.ts";
   import { library } from "../../lib/library.svelte.ts";
   import { link } from "../../lib/link.svelte.ts";
+  import { withModifier } from "../../lib/platform.ts";
   import SongEditor from "./SongEditor.svelte";
 
   /** Wait this long after the last keystroke before searching, in milliseconds. */
@@ -39,6 +44,10 @@
   let selectedId: string | null = $state(null);
   /** The song open in the editor, if any. */
   let editing: Song | null = $state(null);
+  /** The text the song in the editor was pasted from, if it was. */
+  let pastedText: string | null = $state(null);
+  /** Open the editor in the lyrics box, ready for a paste. */
+  let focusLyrics = $state(false);
   let confirmingDelete = $state(false);
   /** The results are the assistant's suggestions for this description. */
   let suggested: { about: string; missing: string[] } | null = $state(null);
@@ -125,7 +134,7 @@
   async function edit(id: string | null = selectedId) {
     if (!id) return;
     try {
-      editing = await getSong(id);
+      openEditor(await getSong(id));
     } catch (error) {
       engine.showError(error);
     }
@@ -154,6 +163,63 @@
       // Songs are deleted on the main computer; the toolbar asks first.
       !link.joined && { label: t("common.delete"), action: () => (confirmingDelete = true) },
     ]);
+  }
+
+  /** Opens the editor on a song; `pasted` is the text it was made from. */
+  function openEditor(song: Song, pasted: string | null = null, lyricsFirst = false) {
+    pastedText = pasted;
+    focusLyrics = lyricsFirst;
+    editing = song;
+  }
+
+  /** A new song from lyrics copied from a website, set out as slides. */
+  async function songFromText(text: string) {
+    try {
+      const tidied = await tidyPastedLyrics(text);
+      openEditor(
+        {
+          ...newSong(),
+          title: tidied.title,
+          author: tidied.author,
+          copyright: tidied.copyright,
+          ccliNumber: tidied.ccliNumber,
+          lyrics: tidied.lyrics,
+          arrangement: tidied.arrangement,
+        },
+        text,
+      );
+    } catch (error) {
+      engine.showError(error);
+    }
+  }
+
+  /** Whether some text is a song's lyrics, rather than words to search for. */
+  const isLyrics = (text: string) => text.split("\n").filter((line) => line.trim()).length >= 3;
+
+  /** Paste Song: the copied lyrics as a new song. If the clipboard can't
+   *  be read (or holds no lyrics), an empty song opens to paste them into. */
+  async function pasteSong() {
+    let text = "";
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      // Not allowed here: the lyrics box takes a paste instead.
+    }
+    if (isLyrics(text)) await songFromText(text);
+    else openEditor(newSong(), null, true);
+  }
+
+  /** ⌘/Ctrl+V in the song list (or lyrics pasted into the search box). */
+  function handlePaste(event: ClipboardEvent) {
+    if (editing || link.joined) return;
+    const text = event.clipboardData?.getData("text/plain") ?? "";
+    const target = event.target as HTMLElement;
+    const typing =
+      target.closest("textarea, select, [contenteditable]") ||
+      (target instanceof HTMLInputElement && target.type !== "search");
+    if (typing || !isLyrics(text)) return;
+    event.preventDefault();
+    void songFromText(text);
   }
 
   async function handleSaved(song: Song) {
@@ -194,7 +260,7 @@
   }
 </script>
 
-<div class="songs-tab">
+<div class="songs-tab" onpaste={handlePaste}>
   <div class="toolbar">
     <input
       type="search"
@@ -212,7 +278,12 @@
         {assistant.busy ? t("assistant.thinking") : t("assistant.ask")}
       </Button>
     {/if}
-    <Button onclick={() => (editing = newSong())}>{t("songs.new")}</Button>
+    <Button onclick={() => openEditor(newSong())}>{t("songs.new")}</Button>
+    {#if !link.joined}
+      <Button title={t("songs.pasteHint", { shortcut: withModifier("V") })} onclick={pasteSong}>
+        {t("songs.paste")}
+      </Button>
+    {/if}
     {#if !link.joined}
       <Button onclick={() => importer.open()}>{t("common.import")}</Button>
     {/if}
@@ -286,7 +357,13 @@
 </div>
 
 {#if editing}
-  <SongEditor song={editing} onsave={handleSaved} oncancel={() => (editing = null)} />
+  <SongEditor
+    song={editing}
+    pasted={pastedText}
+    {focusLyrics}
+    onsave={handleSaved}
+    oncancel={() => (editing = null)}
+  />
 {/if}
 
 <style>

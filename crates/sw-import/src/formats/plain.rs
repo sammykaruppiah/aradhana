@@ -1,8 +1,9 @@
 //! Plain text files: the file name is the title, blank lines separate
-//! slides, and lines such as "Verse 1" or "Chorus" start sections.
+//! slides, and lines such as "Verse 1" or "Chorus" start sections. The
+//! text is set out as lyrics pasted from a web page are ([`crate::paste`]).
 
 use super::openlyrics::push_if_complete;
-use crate::lyrics::tag_sections;
+use crate::paste;
 use crate::{ImportReport, ImportedSong};
 
 /// Whether `text` could be a song. A file where many lines start with a
@@ -39,9 +40,8 @@ pub fn read(source: &str, text: &str) -> ImportReport {
         &mut report,
         ImportedSong {
             title: title.trim().to_owned(),
-            lyrics: tag_sections(text),
             source: source.to_owned(),
-            ..ImportedSong::default()
+            ..paste::tidy(text)
         },
     );
     report

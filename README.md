@@ -74,6 +74,21 @@ themselves (`tools/gen_local_book_names.py`), so they use the publishers'
 spellings. A Bible imported from a file that doesn't say its language is
 recognised from its script.
 
+### Paste a song from any website
+
+Copy a song's lyrics on Google, a lyrics site or a church song site, and
+press **Paste Song** (or Ctrl+V / ⌘V in the song list): a new song opens,
+already set out as slides. The site's own text goes ("Source: Musixmatch",
+"You might also like", web addresses, chord lines); the writers, copyright
+and CCLI number go into the song's details; section names in any spelling
+become sections, including Pallavi, Anupallavi and Charanam in English or
+in the scripts of India; a chorus written out again goes into the order;
+lyrics with no section names get them (the part sung again is the chorus);
+and long verses are split into even slides of up to four lines. Pasting
+over the lyrics in the editor does the same, **Set Out as Slides** tidies
+lyrics already there, and **Undo** gives back the text as it was pasted.
+Plain-text song files are imported the same way.
+
 ### Songs in English letters too
 
 A song written in an Indian script can be shown in English (Latin) letters

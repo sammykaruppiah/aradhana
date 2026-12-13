@@ -127,6 +127,13 @@ export const deleteSong = (id: string) => invoke<boolean>("song_delete", { id })
 /** Splits a (possibly unsaved) song into slides, for the editor's preview. */
 export const songPresentation = (song: Song) => invoke<Presentation>("song_presentation", { song });
 
+/**
+ * Lyrics copied from a web page, set out as a song: section names, slides,
+ * and the title, author, copyright and CCLI number found in the text.
+ */
+export const tidyPastedLyrics = (text: string) =>
+  invoke<ImportedSong>("song_tidy_pasted", { text });
+
 /** Lyrics with their lines in the scripts of India written in English letters. */
 export const transliterateLyrics = (lyrics: string, mode: Transliteration) =>
   invoke<string>("song_transliterate", { lyrics, mode });

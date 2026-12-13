@@ -9,6 +9,12 @@
   (நன்றி as "Nandri"): under each line, or instead of it. Copy into Lyrics
   writes them into the lyrics, so the spelling can be corrected by hand.
 
+  Lyrics pasted from a website into the empty lyrics box are set out as
+  slides at once (Undo gives back the text as pasted), and Set Out as
+  Slides does the same for the lyrics already there: the site's own text
+  goes, verses and the chorus get their names, a chorus written out again
+  goes into the order, and long verses are split into even slides.
+
   With the assistant on, Tidy Lyrics sets out pasted lyrics in sections
   (with Undo), and Translate makes a new song in another language from
   this one, as a draft to correct; the original song is not changed.
@@ -18,7 +24,13 @@
   import { ScaledCanvas, SlideView } from "@simpleworship/renderer";
   import { Button, Dialog } from "@simpleworship/ui";
   import { untrack } from "svelte";
-  import { newSong, saveSong, songPresentation, transliterateLyrics } from "../../lib/api.ts";
+  import {
+    newSong,
+    saveSong,
+    songPresentation,
+    tidyPastedLyrics,
+    transliterateLyrics,
+  } from "../../lib/api.ts";
   import { assistant } from "../../lib/assistant.svelte.ts";
   import { engine } from "../../lib/engine.svelte.ts";
   import { frameAt } from "../../lib/frames.ts";
@@ -29,11 +41,16 @@
   interface Props {
     /** The song to edit. A song with `createdAt === 0` is new. */
     song: Song;
+    /** The text the song was made from, when it was pasted into the song
+     *  list: the lyrics are already set out, and Undo gives this back. */
+    pasted?: string | null;
+    /** Start in the lyrics box instead of the title. */
+    focusLyrics?: boolean;
     onsave: (saved: Song) => void;
     oncancel: () => void;
   }
 
-  let { song, onsave, oncancel }: Props = $props();
+  let { song, pasted = null, focusLyrics = false, onsave, oncancel }: Props = $props();
 
   /** Wait this long after the last keystroke before re-splitting the slides. */
   const PREVIEW_DELAY_MS = 250;
@@ -57,12 +74,60 @@
   /** Whether the lyrics have any letters of the scripts of India. */
   const hasIndianScript = $derived(/[\u0900-\u0D7F]/.test(draft.lyrics));
 
-  let titleInput: HTMLInputElement;
+  /** The lyrics and order before Set Out as Slides, for Undo. */
+  let beforeSetOut: { lyrics: string; arrangement: string } | null = $state(
+    untrack(() => (pasted ? { lyrics: pasted, arrangement: "" } : null)),
+  );
 
-  // Put the cursor in the title field as soon as the editor opens.
+  let titleInput: HTMLInputElement;
+  let lyricsInput: HTMLTextAreaElement;
+
+  // Put the cursor in the title field (or the lyrics) as soon as the editor opens.
   $effect(() => {
-    titleInput.focus();
+    if (untrack(() => focusLyrics)) lyricsInput.focus();
+    else titleInput.focus();
   });
+
+  /** Sets out `text` (pasted, or the lyrics as they are) as slides, and
+   *  fills in any song details found in it that are still empty. */
+  async function setOut(text: string, replacesOrder: boolean) {
+    error = null;
+    try {
+      const tidied = await tidyPastedLyrics(text);
+      beforeSetOut = { lyrics: text, arrangement: draft.arrangement };
+      draft.lyrics = tidied.lyrics;
+      draft.arrangement = replacesOrder
+        ? tidied.arrangement
+        : tidied.arrangement || draft.arrangement;
+      draft.title ||= tidied.title;
+      draft.author ||= tidied.author;
+      draft.copyright ||= tidied.copyright;
+      draft.ccliNumber ||= tidied.ccliNumber;
+    } catch (failure) {
+      error = String(failure);
+    }
+  }
+
+  function undoSetOut() {
+    if (beforeSetOut === null) return;
+    draft.lyrics = beforeSetOut.lyrics;
+    draft.arrangement = beforeSetOut.arrangement;
+    beforeSetOut = null;
+  }
+
+  /** Lyrics pasted in place of all of the lyrics are set out at once; a
+   *  line or two pasted into the lyrics goes in as it is. */
+  function handleLyricsPaste(event: ClipboardEvent) {
+    const text = event.clipboardData?.getData("text/plain") ?? "";
+    const area = event.currentTarget as HTMLTextAreaElement;
+    const replacesAll =
+      !draft.lyrics.trim() ||
+      (area.selectionStart === 0 && area.selectionEnd === area.value.length);
+    const lines = text.split("\n").filter((line) => line.trim()).length;
+    if (!replacesAll || lines < 2) return;
+    event.preventDefault();
+    void setOut(text, true);
+  }
 
   // Re-split the lyrics into slides as the operator types.
   $effect(() => {
@@ -191,8 +256,23 @@
       </label>
       <label class="wide">
         {t("song.lyrics")}
-        <textarea bind:value={draft.lyrics} spellcheck="true"></textarea>
+        <textarea
+          bind:this={lyricsInput}
+          bind:value={draft.lyrics}
+          onpaste={handleLyricsPaste}
+          placeholder={t("song.lyricsPlaceholder", { shortcut: withModifier("V") })}
+          spellcheck="true"
+        ></textarea>
       </label>
+      <div class="set-out wide">
+        <p>{beforeSetOut !== null ? t("song.setOutDone") : t("song.setOutHint")}</p>
+        {#if beforeSetOut !== null}
+          <Button onclick={undoSetOut}>{t("common.undo")}</Button>
+        {/if}
+        <Button disabled={!draft.lyrics.trim()} onclick={() => setOut(draft.lyrics, false)}>
+          {t("song.setOut")}
+        </Button>
+      </div>
       <div class="help wide">
         <p>
           {#if translatedFrom}
@@ -299,7 +379,7 @@
   .form {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(3, auto) 1fr repeat(3, auto);
+    grid-template-rows: repeat(3, auto) 1fr repeat(4, auto);
     gap: var(--sw-space-3);
     min-height: 0;
   }
@@ -344,6 +424,19 @@
     display: flex;
     flex: none;
     gap: var(--sw-space-1);
+  }
+
+  .set-out {
+    display: flex;
+    align-items: center;
+    gap: var(--sw-space-2);
+  }
+
+  .set-out p {
+    flex: 1;
+    margin: 0;
+    color: var(--sw-text-faint);
+    font-size: var(--sw-font-size-small);
   }
 
   .letters {

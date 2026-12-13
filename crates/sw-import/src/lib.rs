@@ -16,6 +16,8 @@
 //! and reports problems instead of failing: one bad file must not stop a
 //! whole library from coming across.
 //!
+//! [`paste::tidy`] sets out lyrics copied from a web page as slides (Aradhana).
+//!
 //! [`lyrics::tag_sections`] turns heading lines such as "Verse 1" into
 //! Aradhana's `[Verse 1]` tags, and [`duplicates`] spots songs that
 //! are already in the library.
@@ -23,6 +25,7 @@
 pub mod duplicates;
 pub mod formats;
 pub mod lyrics;
+pub mod paste;
 /// The RTF reader, shared with the Bible importer (EasyWorship Bibles keep
 /// their copyright notice as RTF).
 pub use sw_rtf as rtf;
