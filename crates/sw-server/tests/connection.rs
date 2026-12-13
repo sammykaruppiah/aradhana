@@ -154,6 +154,41 @@ async fn an_unknown_token_is_refused() {
     server.stop();
 }
 
+#[tokio::test]
+async fn a_page_from_another_site_is_refused() {
+    use tokio_tungstenite::tungstenite::client::IntoClientRequest;
+    let (device, token) = pairing::new_device("Pastor's phone", Role::Presenter);
+    let server = RemoteServer::start(
+        ServerConfig {
+            port: 0,
+            static_dir: PathBuf::from("does-not-exist"),
+            phones: true,
+            stream_key: None,
+            app_version: "0.0.0".into(),
+            computer_name: "Test".into(),
+            instance: "test".into(),
+        },
+        Arc::new(FakeHost::default()),
+        vec![device],
+    )
+    .await
+    .unwrap();
+    let url = format!("ws://127.0.0.1:{}/ws?token={token}", server.port());
+
+    let mut request = url.as_str().into_client_request().unwrap();
+    request
+        .headers_mut()
+        .insert("Origin", "https://example.com".parse().unwrap());
+    assert!(tokio_tungstenite::connect_async(request).await.is_err());
+
+    // The phone remote's own page is fine.
+    let mut request = url.as_str().into_client_request().unwrap();
+    let own = format!("http://127.0.0.1:{}", server.port());
+    request.headers_mut().insert("Origin", own.parse().unwrap());
+    assert!(tokio_tungstenite::connect_async(request).await.is_ok());
+    server.stop();
+}
+
 /// The status `/api/check` gives a token.
 async fn check(port: u16, token: &str) -> u16 {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};

@@ -10,6 +10,7 @@
   import { setCameraUse, setFileFitLookup, setMediaUrls } from "@simpleworship/renderer";
   import { convertFileSrc } from "@tauri-apps/api/core";
   import { onMount } from "svelte";
+  import { isPlainFileName } from "./lib/file-names.ts";
   import { link } from "./lib/link.svelte.ts";
   import { media } from "./lib/media.svelte.ts";
   import NdiPage from "./ndi/NdiPage.svelte";
@@ -40,7 +41,9 @@
             `${host.address}/thumbnails/${media.id}.jpg?token=${host.token}`,
         }
       : {
-          file: (media: MediaRef) => convertFileSrc(`${folders.media}/${media.file}`),
+          // Only a plain name inside the media folder (see `isPlainFileName`).
+          file: (media: MediaRef) =>
+            isPlainFileName(media.file) ? convertFileSrc(`${folders.media}/${media.file}`) : "",
           thumbnail: (media: MediaRef) => convertFileSrc(`${folders.thumbnails}/${media.id}.jpg`),
         },
   );

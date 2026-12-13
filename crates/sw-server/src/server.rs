@@ -26,7 +26,7 @@ use axum::Json;
 use axum::Router;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{Path as UrlPath, Query, Request, State};
-use axum::http::{StatusCode, header};
+use axum::http::{HeaderMap, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use futures_util::{SinkExt, StreamExt};
@@ -451,10 +451,19 @@ async fn check(State(shared): State<Arc<Shared>>, Query(query): Query<TokenQuery
 async fn connect(
     State(shared): State<Arc<Shared>>,
     Query(query): Query<TokenQuery>,
+    headers: HeaderMap,
     upgrade: WebSocketUpgrade,
 ) -> Response {
+    // A page from another site, open in a browser on the same Wi-Fi, must
+    // not be able to talk to the service, even with a stolen token.
+    if !same_origin(&headers) {
+        return (StatusCode::FORBIDDEN, "Not from this computer's own pages.").into_response();
+    }
     match authorize(&shared, &query.token) {
-        Ok(viewer) => upgrade.on_upgrade(move |socket| run_connection(shared, viewer, socket)),
+        Ok(viewer) => upgrade
+            .max_message_size(MAX_MESSAGE_BYTES)
+            .max_frame_size(MAX_MESSAGE_BYTES)
+            .on_upgrade(move |socket| run_connection(shared, viewer, socket)),
         Err(StatusCode::SERVICE_UNAVAILABLE) => (
             StatusCode::SERVICE_UNAVAILABLE,
             "The phone remote is turned off.",
@@ -462,6 +471,34 @@ async fn connect(
             .into_response(),
         Err(status) => (status, "This device is not allowed.").into_response(),
     }
+}
+
+/// The largest message a phone may send: far more than any command needs
+/// (axum's default is 64 MB).
+const MAX_MESSAGE_BYTES: usize = 1024 * 1024;
+
+/// Whether a connection comes from this service's own pages (the phone
+/// remote, the browser source), or from a program that is not a browser
+/// (another Aradhana that joined, which sends no `Origin`). A browser
+/// always sends the page's origin, and it must be this host.
+fn same_origin(headers: &HeaderMap) -> bool {
+    let Some(origin) = headers.get(header::ORIGIN) else {
+        return true;
+    };
+    let Some(host) = headers
+        .get(header::HOST)
+        .and_then(|host| host.to_str().ok())
+    else {
+        return false;
+    };
+    let Ok(origin) = origin.to_str() else {
+        return false;
+    };
+    let origin_host = origin
+        .strip_prefix("http://")
+        .or_else(|| origin.strip_prefix("https://"))
+        .unwrap_or("");
+    !origin_host.is_empty() && origin_host.eq_ignore_ascii_case(host)
 }
 
 /// One connection: sends the state, passes on events, and carries out
@@ -776,6 +813,39 @@ fn content_type(file: &str) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn only_this_hosts_pages_may_connect() {
+        let headers = |pairs: &[(header::HeaderName, &str)]| {
+            let mut map = HeaderMap::new();
+            for (name, value) in pairs {
+                map.insert(name.clone(), value.parse().unwrap());
+            }
+            map
+        };
+        let host = (header::HOST, "192.168.1.20:7070");
+        // Another Aradhana, or a test: no Origin at all.
+        assert!(same_origin(&headers(&[host.clone()])));
+        // The phone remote, served by this computer.
+        assert!(same_origin(&headers(&[
+            host.clone(),
+            (header::ORIGIN, "http://192.168.1.20:7070")
+        ])));
+        // Another site, or a file opened in the browser.
+        assert!(!same_origin(&headers(&[
+            host.clone(),
+            (header::ORIGIN, "https://example.com")
+        ])));
+        assert!(!same_origin(&headers(&[
+            host.clone(),
+            (header::ORIGIN, "null")
+        ])));
+        assert!(!same_origin(&headers(&[
+            host,
+            (header::ORIGIN, "http://192.168.1.20:7071")
+        ])));
+        assert!(!same_origin(&headers(&[(header::ORIGIN, "http://x")])));
+    }
 
     #[test]
     fn only_plain_file_names_are_served_as_media() {

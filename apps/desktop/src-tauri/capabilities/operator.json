@@ -3,10 +3,5 @@
   "identifier": "operator",
   "description": "Extra permissions for the operator window: file dialogs, logging, updates and restarting after an update.",
   "windows": ["main"],
-  "permissions": [
-    "dialog:default",
-    "log:default",
-    "updater:default",
-    "process:allow-restart"
-  ]
+  "permissions": ["dialog:default", "log:default", "updater:default", "process:allow-restart"]
 }

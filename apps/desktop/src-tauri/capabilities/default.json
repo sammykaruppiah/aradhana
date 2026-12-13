@@ -3,9 +3,5 @@
   "identifier": "default",
   "description": "Permissions for the operator window and the output windows.",
   "windows": ["main", "output", "stage", "stream", "ndi-stream", "ndi-main"],
-  "permissions": [
-    "core:default",
-    "core:window:allow-set-title",
-    "core:window:allow-destroy"
-  ]
+  "permissions": ["core:default", "core:window:allow-set-title", "core:window:allow-destroy"]
 }
