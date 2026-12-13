@@ -1543,13 +1543,13 @@
           {
             id: "linux",
             name: "Linux",
-            req: "64-bit Ubuntu, Linux Mint, Debian, Fedora, or a Chromebook with Linux turned on",
+            req: "64-bit Ubuntu 22.04, Linux Mint 21 or Debian 12 or newer, Fedora, or a Chromebook with Linux turned on",
             files: [
               ["Ubuntu, Mint, Chromebook (.deb)", "Aradhana_0.9.1_amd64.deb", "53 MB"],
               ["Fedora (.rpm)", "Aradhana-0.9.1-1.x86_64.rpm", "53 MB"],
               ["Any Linux (.AppImage)", "Aradhana_0.9.1_amd64.AppImage", "127 MB"],
             ],
-            note: "The .AppImage runs without installing: make it executable and open it.",
+            note: "To install the .deb, open Terminal in your Downloads folder and type: sudo apt install ./Aradhana_0.9.1_amd64.deb (double-clicking it may not work). The .AppImage runs without installing: make it executable and open it.",
           },
         ];
         const ua = navigator.userAgent;
