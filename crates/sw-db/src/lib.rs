@@ -18,6 +18,7 @@ pub mod backup;
 mod bibles;
 mod error;
 mod fts;
+mod latin_index;
 mod media;
 mod migrations;
 mod presentations;
@@ -68,6 +69,7 @@ impl Database {
         conn.busy_timeout(std::time::Duration::from_secs(10))?;
         migrations::run(&mut conn)?;
         aradhana::ensure_columns(&conn)?;
+        latin_index::ensure(&conn)?;
         let database = Self { conn };
         database.themes().add_starters()?;
         Ok(database)

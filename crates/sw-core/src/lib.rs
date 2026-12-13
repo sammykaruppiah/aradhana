@@ -25,6 +25,7 @@ pub mod lyrics;
 pub mod markup;
 pub mod media;
 pub mod output;
+pub mod phonetic;
 pub mod presentation;
 pub mod schedule;
 pub mod scripture;

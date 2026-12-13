@@ -72,7 +72,46 @@ impl<'db> Songs<'db> {
                 excerpt: clean_excerpt(&snippet),
             })
         })?;
+        let mut found: Vec<SongSummary> = rows.collect::<Result<_, _>>()?;
 
+        // Typed in English letters: also songs whose words sound like it,
+        // in any script ("Nandri Yesuve" finds நன்றி இயேசுவே), after the
+        // exact matches.
+        if !sw_core::transliterate::has_indic(query)
+            && let Some(latin) = crate::latin_index::query(query)
+        {
+            let room = RESULT_LIMIT as usize - found.len().min(RESULT_LIMIT as usize);
+            if room > 0 {
+                for song in self.search_latin(&latin, room as u32)? {
+                    if !found.iter().any(|other| other.id == song.id) {
+                        found.push(song);
+                    }
+                }
+            }
+        }
+        Ok(found)
+    }
+
+    /// Songs whose title or lyrics sound like `latin` (an FTS query of
+    /// phonetic keys, see `latin_index`).
+    fn search_latin(&self, latin: &str, limit: u32) -> Result<Vec<SongSummary>, DbError> {
+        let mut statement = self.conn.prepare_cached(
+            "SELECT s.id, s.title, s.author, s.lyrics
+             FROM songs_latin
+             JOIN songs s ON s.seq = songs_latin.rowid
+             WHERE songs_latin MATCH ?1 AND s.deleted_at IS NULL
+             ORDER BY bm25(songs_latin, 10.0, 1.0)
+             LIMIT ?2",
+        )?;
+        let rows = statement.query_map(params![latin, limit], |row| {
+            let lyrics: String = row.get(3)?;
+            Ok(SongSummary {
+                id: read_id(row, 0)?,
+                title: row.get(1)?,
+                author: row.get(2)?,
+                excerpt: first_lyric_line(&lyrics),
+            })
+        })?;
         Ok(rows.collect::<Result<_, _>>()?)
     }
 
@@ -95,6 +134,14 @@ impl<'db> Songs<'db> {
     ///
     /// Saving a song that was deleted brings it back.
     pub fn save(&self, song: &Song) -> Result<Song, DbError> {
+        let saved = self.save_one(song)?;
+        crate::latin_index::remember(self.conn)?;
+        Ok(saved)
+    }
+
+    /// [`Songs::save`] without recording that the sound index is current
+    /// (done once at the end of [`Songs::save_all`]).
+    fn save_one(&self, song: &Song) -> Result<Song, DbError> {
         let now = time::now();
         let mut saved = song.clone();
         saved.updated_at = now;
@@ -133,6 +180,7 @@ impl<'db> Songs<'db> {
                 saved.theme_id.map(|id| id.to_string()),
                 crate::aradhana::transliteration_to_text(saved.transliteration),
             ])?;
+        crate::latin_index::update_entry(self.conn, &saved.id.to_string())?;
 
         Ok(saved)
     }
@@ -153,9 +201,11 @@ impl<'db> Songs<'db> {
     /// either fully stored or not stored at all. Returns how many were saved.
     pub fn save_all(&self, songs: &[Song]) -> Result<usize, DbError> {
         let transaction = self.conn.unchecked_transaction()?;
+        let batch = Songs::new(&transaction);
         for song in songs {
-            Songs::new(&transaction).save(song)?;
+            batch.save_one(song)?;
         }
+        crate::latin_index::remember(&transaction)?;
         transaction.commit()?;
         Ok(songs.len())
     }
@@ -171,6 +221,7 @@ impl<'db> Songs<'db> {
                  WHERE id = ?1 AND deleted_at IS NULL",
             )?
             .execute(params![id.to_string(), now])?;
+        crate::latin_index::update(self.conn, &id.to_string())?;
         Ok(changed > 0)
     }
 }
@@ -374,6 +425,67 @@ mod tests {
             hits[0].excerpt
         );
         assert!(!hits[0].excerpt.contains('['), "section tags are removed");
+    }
+
+    #[test]
+    fn finds_songs_in_the_scripts_of_india_by_how_they_sound() {
+        let db = Database::open_in_memory().unwrap();
+        let songs = db.songs();
+        let mut tamil = Song::new("நன்றி நன்றி");
+        tamil.lyrics = "[Verse 1]\nநன்றி நன்றி இயேசுவே\nஉம் அன்புக்கு நன்றி".into();
+        songs.save(&tamil).unwrap();
+        let mut hindi = Song::new("येशु मसीह तेरे जैसा");
+        hindi.lyrics = "येशु मसीह तेरे जैसा है कोई नहीं".into();
+        songs.save(&hindi).unwrap();
+        songs.save(&Song::new("Amazing Grace")).unwrap();
+
+        let titles = |query: &str| -> Vec<String> {
+            songs
+                .search(query)
+                .unwrap()
+                .into_iter()
+                .map(|s| s.title)
+                .collect()
+        };
+        assert_eq!(titles("Nandri Yesuve"), ["நன்றி நன்றி"]);
+        assert_eq!(titles("nanri yesu"), ["நன்றி நன்றி"]);
+        assert_eq!(titles("anbukku"), ["நன்றி நன்றி"]);
+        assert_eq!(titles("Yeshu Masih"), ["येशु मसीह तेरे जैसा"]);
+        assert_eq!(titles("amazing"), ["Amazing Grace"]);
+        // The excerpt shows the song's own words.
+        assert_eq!(
+            songs.search("nandri").unwrap()[0].excerpt,
+            "நன்றி நன்றி இயேசுவே"
+        );
+
+        // A deleted song is not found, an edited one by its new words.
+        songs.delete(hindi.id).unwrap();
+        assert!(titles("Yeshu Masih").is_empty());
+        tamil.lyrics = "ஆராதனை ஆராதனை".into();
+        songs.save(&tamil).unwrap();
+        assert!(titles("yesuve").is_empty());
+        assert_eq!(titles("aradhanai"), ["நன்றி நன்றி"]);
+    }
+
+    #[test]
+    fn the_sound_index_is_rebuilt_when_it_falls_behind() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("library.sqlite");
+        {
+            let db = Database::open(&path).unwrap();
+            let mut song = Song::new("நன்றி");
+            song.lyrics = "நன்றி இயேசுவே".into();
+            db.songs().save(&song).unwrap();
+        }
+        // As if an older version had changed the songs, without the index.
+        {
+            let conn = Connection::open(&path).unwrap();
+            conn.execute("DELETE FROM songs_latin", []).unwrap();
+            conn.execute("UPDATE songs SET updated_at = updated_at + 1", [])
+                .unwrap();
+        }
+        let db = Database::open(&path).unwrap();
+        assert_eq!(db.songs().search("nandri yesuve").unwrap().len(), 1);
     }
 
     #[test]
