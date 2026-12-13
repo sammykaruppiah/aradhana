@@ -48,6 +48,7 @@ mod schedule_archive;
 mod schedule_file;
 mod settings;
 mod state;
+mod troubleshooting;
 mod web;
 mod windows;
 
@@ -193,6 +194,7 @@ pub fn run() {
             backups::backup_restore,
             backups::backups_open_folder,
             backups::backups_startup_notice,
+            troubleshooting::troubleshooting_save,
             commands::songs::songs_search,
             commands::songs::song_get,
             commands::songs::song_save,

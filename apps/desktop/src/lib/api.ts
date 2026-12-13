@@ -529,6 +529,10 @@ export const openProjectPage = (
 /** Opens the folder with the log files. */
 export const openLogsFolder = () => invoke<void>("open_logs_folder");
 
+/** Saves Help › Save Troubleshooting Report… at `path` (never sends it). */
+export const saveTroubleshootingReport = (path: string) =>
+  invoke<void>("troubleshooting_save", { path });
+
 /**
  * Whether this copy came from the Microsoft Store, which updates it: the
  * app's own update checks are then hidden.

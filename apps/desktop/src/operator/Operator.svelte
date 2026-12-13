@@ -35,6 +35,8 @@
   import { packs } from "../lib/packs.svelte.ts";
   import { panels } from "../lib/panels.svelte.ts";
   import { remote } from "../lib/remote.svelte.ts";
+  import { removedItem } from "../lib/removed-item.svelte.ts";
+  import { itemTitle } from "../lib/schedule.ts";
   import { scheduleFile } from "../lib/schedule-file.svelte.ts";
   import {
     commandForKey,
@@ -42,6 +44,7 @@
     isTypingTarget,
     SectionJumper,
   } from "../lib/shortcuts.ts";
+  import { connectTroubleshooting } from "../lib/troubleshooting.ts";
   import { updates } from "../lib/updates.svelte.ts";
   import AboutDialog from "./AboutDialog.svelte";
   import AudioPlayer from "./AudioPlayer.svelte";
@@ -107,6 +110,7 @@
       packs.connect(),
       connectEditMenu(),
       updates.connect(),
+      connectTroubleshooting(),
       remote.connect(),
       outputs.connect(),
       ndi.connect(),
@@ -288,6 +292,13 @@
     {#if engine.error}
       <div class="error" role="alert">{engine.error}</div>
     {/if}
+
+    {#if removedItem.last}
+      <div class="undo" role="status">
+        <span>{t("schedule.removed", { title: itemTitle(removedItem.last.item) })}</span>
+        <Button variant="primary" onclick={() => removedItem.undo()}>{t("common.undo")}</Button>
+      </div>
+    {/if}
   </div>
 {/if}
 
@@ -330,6 +341,22 @@
 
   .player {
     grid-area: player;
+  }
+
+  .undo {
+    position: fixed;
+    left: 50%;
+    bottom: var(--sw-space-4);
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: var(--sw-space-3);
+    max-width: 520px;
+    padding: var(--sw-space-2) var(--sw-space-2) var(--sw-space-2) var(--sw-space-4);
+    border-radius: var(--sw-radius);
+    background: var(--sw-surface-raised, #2a2d33);
+    color: var(--sw-text);
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.4);
   }
 
   .error {

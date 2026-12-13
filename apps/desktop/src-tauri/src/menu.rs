@@ -243,7 +243,12 @@ fn build(
     };
     let help = help
         .item(&text("help-report", "menu.report", "Report a Problem…")?)
-        .item(&text("help-logs", "menu.logs", "Open Logs Folder")?);
+        .item(&text("help-logs", "menu.logs", "Open Logs Folder")?)
+        .item(&text(
+            "help-troubleshoot",
+            "menu.troubleshoot",
+            "Save Troubleshooting Report…",
+        )?);
     // On macOS, About is in the app menu.
     #[cfg(not(target_os = "macos"))]
     let help = help
