@@ -6,8 +6,11 @@
 //! Full-screen outputs use Tauri's *simple fullscreen*. On macOS it covers
 //! the menu bar without moving the window to its own Space; native
 //! fullscreen would make the projector Space swipe away together with the
-//! operator window. On Windows and Linux it is regular borderless fullscreen
-//! on the monitor the window was placed on.
+//! operator window. On Windows it is regular borderless fullscreen on the
+//! monitor the window was placed on. On Linux the window is put full screen
+//! on the chosen monitor by GTK itself, because Wayland (Ubuntu's default
+//! since 22.04) ignores where an app asks to place its windows, so the
+//! output would cover the operator's screen instead.
 //!
 //! ## Sharing the operator's screen
 //!
@@ -256,7 +259,7 @@ fn place(
             window.set_decorations(false)?;
             window.set_position(PhysicalPosition::new(position.x, position.y))?;
             window.set_size(PhysicalSize::new(size.width, size.height))?;
-            window.set_simple_fullscreen(true)?;
+            fullscreen_on(window, index)?;
             Ok(Some(position))
         }
         OutputTarget::Windowed => {
@@ -266,6 +269,38 @@ fn place(
             Ok(None)
         }
     }
+}
+
+/// Puts `window` full screen on monitor `index` of [`list_monitors`].
+#[cfg(not(target_os = "linux"))]
+fn fullscreen_on(window: &WebviewWindow, _index: usize) -> AppResult<()> {
+    // It was moved onto the monitor first, and covers the one it is on.
+    window.set_simple_fullscreen(true)?;
+    Ok(())
+}
+
+/// Puts `window` full screen on monitor `index` of [`list_monitors`].
+///
+/// Under Wayland the move in [`place`] does nothing, so fullscreen alone
+/// would cover whichever screen the window opened on. GTK's
+/// `fullscreen_on_monitor` names the screen to the compositor (Wayland) or
+/// the window manager (X11), which then puts the window there. Tauri lists
+/// monitors in GDK's order, so the index is GDK's monitor number. GTK may
+/// only be used on the main thread.
+#[cfg(target_os = "linux")]
+fn fullscreen_on(window: &WebviewWindow, index: usize) -> AppResult<()> {
+    use gtk::prelude::GtkWindowExt;
+
+    let monitor = i32::try_from(index).map_err(|_| AppError::MonitorNotFound(index))?;
+    let target = window.clone();
+    window.run_on_main_thread(move || match target.gtk_window() {
+        Ok(gtk_window) => match GtkWindowExt::screen(&gtk_window) {
+            Some(screen) => gtk_window.fullscreen_on_monitor(&screen, monitor),
+            None => gtk_window.fullscreen(),
+        },
+        Err(error) => log::warn!("cannot put the output full screen: {error}"),
+    })?;
+    Ok(())
 }
 
 /// Decides which windows float above the others:

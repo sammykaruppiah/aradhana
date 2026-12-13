@@ -87,3 +87,8 @@ dwrote = "0.11"
 # Elsewhere, from the font folders.
 [target.'cfg(not(windows))'.dependencies]
 fontdb = "0.24"
+
+# Linux: putting an output full screen on a chosen monitor, which also works
+# under Wayland (see `windows::fullscreen_on`). The GTK version Tauri uses.
+[target.'cfg(target_os = "linux")'.dependencies]
+gtk = "0.18"

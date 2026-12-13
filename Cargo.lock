@@ -4437,6 +4437,7 @@ dependencies = [
  "fontdb",
  "futures-util",
  "gethostname",
+ "gtk",
  "imagesize",
  "keyring",
  "local-ip-address",
