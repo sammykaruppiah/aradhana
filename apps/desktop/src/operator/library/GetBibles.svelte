@@ -154,6 +154,12 @@
       : shown.filter((bible) => !bible.installed && downloads[bible.id] === undefined),
   );
 
+  /** Asks first when that is many downloads, else starts them. */
+  function askOrInstallAll() {
+    if (missing.length > CONFIRM_ABOVE) confirmingAll = true;
+    else void installAll();
+  }
+
   async function installAll() {
     confirmingAll = false;
     installingAll = true;
@@ -248,10 +254,7 @@
         </Button>
         <Button onclick={() => (confirmingAll = false)}>{t("common.cancel")}</Button>
       {:else}
-        <Button
-          disabled={installingAll}
-          onclick={() => (missing.length > CONFIRM_ABOVE ? (confirmingAll = true) : installAll())}
-        >
+        <Button disabled={installingAll} onclick={askOrInstallAll}>
           {t("catalog.installAll", { count: missing.length })}
         </Button>
       {/if}
