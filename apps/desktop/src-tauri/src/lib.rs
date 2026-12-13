@@ -68,7 +68,7 @@ fn cannot_start(app: &tauri::AppHandle, error: &(dyn std::error::Error + 'static
         let source = if distribution::installed_from_store() {
             "the Microsoft Store"
         } else {
-            "github.com/OWNER/aradhana/releases"
+            "github.com/samuelkaruppiahywam/aradhana/releases"
         };
         format!(
             "Your songs, Bibles and settings were last used by a newer version of \

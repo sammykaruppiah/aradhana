@@ -7,7 +7,7 @@ Prince Takyi Akomea and its contributors. It works offline and has no
 accounts, no analytics and no advertising. **We do not collect your data:
 nothing about you or your church is sent to us.** This page says exactly what
 the app keeps, and which services it talks to and when, so you can check it
-for yourself (the [source code](https://github.com/OWNER/aradhana)
+for yourself (the [source code](https://github.com/samuelkaruppiahywam/aradhana)
 is public).
 
 ## 1. What stays on your computer
@@ -133,5 +133,5 @@ GitHub.
 ## 11. Contact
 
 Questions about this policy: open an issue at
-[the project's issues page](https://github.com/OWNER/aradhana/issues).
+[the project's issues page](https://github.com/samuelkaruppiahywam/aradhana/issues).
 The maintainer is Prince Takyi Akomea.

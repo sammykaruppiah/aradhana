@@ -31,11 +31,11 @@ schedule and theme-pack files stay compatible both ways.
 
 ## Before publishing a release
 
-1. **Repository address.** `OWNER/aradhana` is a placeholder. Replace it with
-   the real repository everywhere:
-   `grep -rn "OWNER/aradhana" --exclude-dir=node_modules .`
-   (`tauri.conf.json` homepage and updater endpoint, `menu.rs`, `lib.rs`,
-   `Cargo.toml`, `PRIVACY.md`, `README.md`, the docs).
+1. **Repository address.** It is `samuelkaruppiahywam/aradhana`, used in
+   `tauri.conf.json` (homepage and updater endpoint), `menu.rs`, `lib.rs`,
+   `Cargo.toml`, `PRIVACY.md` and the docs. The repository is private, so the
+   app's update check and Help links only work for other people once it (or a
+   separate releases repository) is public.
 2. **Update signing key.** `plugins.updater.pubkey` in
    `apps/desktop/src-tauri/tauri.conf.json` is still SimpleWorship's. Make
    your own pair with `pnpm --filter @simpleworship/desktop tauri signer generate`,
