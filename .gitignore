@@ -18,3 +18,8 @@ apps/desktop/src-tauri/gen/
 # Screenshots taken while testing; kept out of the repository.
 docs/screenshots/
 screenshots-tamil/
+
+# Payment service: local deployment settings and Wrangler state
+services/payments/wrangler.toml
+services/payments/.wrangler/
+services/payments/.dev.vars

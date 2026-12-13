@@ -1,0 +1,41 @@
+# Template for deploying the payment service to Cloudflare Workers (free
+# plan). Copy to wrangler.toml, fill in the ids, and deploy only once the
+# owner has approved a provider and payments (see PAYMENT_SETUP.md).
+# Secrets never go in this file: use `wrangler secret put NAME`.
+
+name = "aradhana-payments-test"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+PAYMENT_MODE = "test"                     # "live" only in the live deployment
+ALLOWED_ORIGIN = "https://samuelkaruppiahywam.github.io"
+PUBLISH_TOTALS = "false"                  # "true" to show sponsorship totals on the website
+STORE_EMAIL = "false"                     # receipts come from the provider
+ACCESS_TEAM_DOMAIN = ""                   # e.g. "yourteam.cloudflareaccess.com"
+ACCESS_AUD = ""                           # the Access application's AUD tag
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aradhana-payments-test"
+database_id = "REPLACE_WITH_THE_D1_DATABASE_ID"
+
+# Secrets (wrangler secret put …):
+#   RAZORPAY_WEBHOOK_SECRET   or CASHFREE_WEBHOOK_SECRET
+#   RATE_LIMIT_SALT           any long random text
+#   TURNSTILE_SECRET          optional, only if the website uses Turnstile
+
+# A separate live deployment, with its own database and secrets:
+[env.live]
+name = "aradhana-payments"
+[env.live.vars]
+PAYMENT_MODE = "live"
+ALLOWED_ORIGIN = "https://samuelkaruppiahywam.github.io"
+PUBLISH_TOTALS = "false"
+STORE_EMAIL = "false"
+ACCESS_TEAM_DOMAIN = ""
+ACCESS_AUD = ""
+[[env.live.d1_databases]]
+binding = "DB"
+database_name = "aradhana-payments"
+database_id = "REPLACE_WITH_THE_LIVE_D1_DATABASE_ID"

@@ -223,6 +223,17 @@ pnpm build      # installers for this computer
 Before publishing releases, see [FORK.md](FORK.md): the update signing key,
 the release address and the Windows Store identity need to be your own.
 
+## Paying for Aradhana
+
+**Pay once. Worship forever.** Churches that can are asked to pay once:
+₹500 (Standard), ₹1,000 (Supporter), or ₹500 per church to sponsor churches
+that cannot afford it. Every edition is the same software with every feature;
+there is no subscription, account, activation or licence check, and the app
+contains no payment code. Aradhana stays open source: anyone may download,
+copy and share it, and churches that cannot pay are pointed straight to the
+download. See [BUSINESS_MODEL.md](BUSINESS_MODEL.md) and, for the owner,
+[PAYMENT_SETUP.md](PAYMENT_SETUP.md). Payments are not open yet.
+
 ## Licence
 
 Aradhana is free software under the

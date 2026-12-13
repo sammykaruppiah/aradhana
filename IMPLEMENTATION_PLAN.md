@@ -1,6 +1,8 @@
 # Aradhana: implementation plan
 
-**Every Church. Every Language. Free Forever.**
+**Every Church. Every Language. Pay Once. Worship Forever.**
+
+(Pricing and payments: see BUSINESS_MODEL.md and PAYMENT_SETUP.md.)
 
 This plan turns the product brief into ordered, testable work. It is kept
 next to [DEVELOPMENT_PROGRESS.md](DEVELOPMENT_PROGRESS.md), which records

@@ -2,9 +2,12 @@
 
 **Effective date:** 26 October 2026
 
-Aradhana is free, open-source worship presentation software, made by
-Prince Takyi Akomea and its contributors. It works offline and has no
-accounts, no analytics and no advertising. **We do not collect your data:
+Aradhana is open-source worship presentation software (GNU GPL v3.0), based
+on SimpleWorship by Prince Takyi Akomea and its contributors. It works offline
+and has no accounts, no analytics and no advertising. Buying Aradhana on the
+website changes nothing here: the app has no payment code, licence check or
+activation. Purchases are covered by the website's own privacy policy
+(`website/legal/privacy.html`). **We do not collect your data:
 nothing about you or your church is sent to us.** This page says exactly what
 the app keeps, and which services it talks to and when, so you can check it
 for yourself (the [source code](https://github.com/samuelkaruppiahywam/aradhana)

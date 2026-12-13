@@ -109,6 +109,25 @@ and "about 105 MB").
 - README, translators' guide, CHANGELOG "Unreleased", issue templates,
   website "Coming in the next version" section (branch only).
 
+### Pricing and payments (branch `pricing-and-payments`, not deployed)
+- Owner in India selling in India, INR, Razorpay or Cashfree hosted
+  checkout. Payments **off** in `website/js/payments-config.js`; live also
+  needs `liveApproved: true`. Links checked against provider hosts
+  (`website/js/checkout.js`, 3 tests).
+- Website: taglines and description, "free" wording replaced where it meant
+  price, navy/gold pricing (Standard ₹500, Supporter ₹1,000, Sponsor ₹500 per
+  church), "Can't afford it?" (download anyway, optional request), how buying
+  works, GPL statement and View Source Code, thanks page (receipt email is
+  the proof, not the page), eight draft legal pages with review banners and
+  placeholders. Pricing text in 12 Indian languages (machine drafts).
+- `services/payments`: optional Cloudflare Worker (no dependencies):
+  Razorpay/Cashfree webhook signatures, idempotent ledger, refunds, sponsored
+  places, requests with a salted-hash daily limit, admin behind Cloudflare
+  Access, CSV with formula escaping. 30 tests, including the real
+  `schema.sql` on Node's SQLite. Added to CI.
+- Desktop app unchanged.
+- Owner steps: PAYMENT_SETUP.md. Model and GPL duties: BUSINESS_MODEL.md.
+
 ## Test results (latest)
 
 | Check | Result |

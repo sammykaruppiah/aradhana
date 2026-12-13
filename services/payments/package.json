@@ -1,0 +1,10 @@
+{
+  "name": "@aradhana/payments",
+  "private": true,
+  "description": "Optional Cloudflare Worker for Aradhana's website: verifies payment-provider webhooks and keeps a minimal ledger. Not used by the desktop app.",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"test/*.test.js\""
+  }
+}
