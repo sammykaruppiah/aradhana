@@ -1,6 +1,6 @@
 {
   "name": "@simpleworship/desktop",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "description": "Aradhana desktop app: operator window, projector output and stage display.",
   "license": "GPL-3.0-or-later",

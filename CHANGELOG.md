@@ -10,6 +10,18 @@ update.
 Not yet in a release. When the next version is made, this section becomes
 its notes (see docs/releasing.md).
 
+## 0.10.1 (13 December 2026)
+
+The projector screen goes where you choose on Ubuntu, and Aradhana is in
+Ubuntu's App Center.
+
+- **Linux:** the projector and stage display now open full screen on the
+  screen you choose. On Ubuntu 22.04 and newer they used to cover the
+  laptop screen instead.
+- **Ubuntu App Center:** Aradhana can be installed from the App Center (the
+  Snap Store), with no Terminal and no warning, and the store keeps it up
+  to date.
+
 ## 0.10.0 (13 December 2026)
 
 Chords for the musicians, three more Indian languages, finding songs by

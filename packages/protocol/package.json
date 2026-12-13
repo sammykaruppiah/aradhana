@@ -1,6 +1,6 @@
 {
   "name": "@simpleworship/protocol",
-  "version": "0.10.0",
+  "version": "0.10.1",
   "private": true,
   "description": "Types and transport interface shared by every Aradhana front end.",
   "license": "GPL-3.0-or-later",

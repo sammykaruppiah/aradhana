@@ -7,7 +7,7 @@ name: aradhana
 title: Aradhana
 base: core22
 # Set by `pnpm set-version`, with the rest of the app.
-version: '0.10.0'
+version: '0.10.1'
 summary: Worship presentation software with the languages and Bibles of India
 description: |
   Aradhana puts song words, Bible verses, slides and videos on the church
