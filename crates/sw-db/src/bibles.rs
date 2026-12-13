@@ -470,4 +470,24 @@ mod tests {
         assert_eq!(db.bibles().search(id, "god").unwrap().len(), 3);
         assert!(db.bibles().search(id, "  ").unwrap().is_empty());
     }
+
+    #[test]
+    fn searches_phrases_in_the_scripts_of_india() {
+        let db = Database::open_in_memory().unwrap();
+        let mut tamil = sample();
+        tamil.language = "ta".into();
+        tamil.verses[1].text =
+            "தேவன், தம்முடைய ஒரேபேறான குமாரனை விசுவாசிக்கிறவன் எவனோ அவன் கெட்டுப்போகாமல்".into();
+        tamil.verses[2].text = "உலகத்தை நியாயந்தீர்க்கும்படி தேவன் தம்முடைய குமாரனை அனுப்பாமல்".into();
+        let id = db.bibles().import(&tamil, None).unwrap().id;
+        assert_eq!(
+            numbers(&db.bibles().search(id, "ஒரேபேறான குமாரனை").unwrap()),
+            [(3, 16)]
+        );
+        assert_eq!(db.bibles().search(id, "தம்முடைய குமாரனை").unwrap().len(), 2);
+        assert_eq!(
+            numbers(&db.bibles().search(id, "கெட்டுப்").unwrap()),
+            [(3, 16)]
+        );
+    }
 }

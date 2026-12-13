@@ -468,6 +468,10 @@ mod tests {
         assert_eq!(titles("anbukku"), ["நன்றி நன்றி"]);
         assert_eq!(titles("Yeshu Masih"), ["येशु मसीह तेरे जैसा"]);
         assert_eq!(titles("amazing"), ["Amazing Grace"]);
+        // Typed in its own script, words with a pulli or halant included.
+        assert_eq!(titles("நன்றி"), ["நன்றி நன்றி"]);
+        assert_eq!(titles("அன்புக்கு"), ["நன்றி நன்றி"]);
+        assert_eq!(titles("मसीह तेरे"), ["येशु मसीह तेरे जैसा"]);
         // The excerpt shows the song's own words.
         assert_eq!(
             songs.search("nandri").unwrap()[0].excerpt,
