@@ -38,8 +38,9 @@ and translate.
 
 ## Languages of India
 
-`hi` Hindi, `bn` Bengali, `mr` Marathi, `gu` Gujarati, `pa` Punjabi, `ta`
-Tamil, `te` Telugu, `kn` Kannada and `ml` Malayalam are complete, but they
+`hi` Hindi, `bn` Bengali, `as` Assamese, `or` Odia, `mr` Marathi, `gu`
+Gujarati, `pa` Punjabi, `ta` Tamil, `te` Telugu, `kn` Kannada, `ml` Malayalam
+and `ur` Urdu are complete, but they
 were machine-drafted and still need checking by native speakers. Each was
 written for church volunteers, in the words their churches use (for example
 आराधना, வசனம், వచనం). Words people know in English (Preview, Live, Lower
@@ -47,8 +48,20 @@ third) are often written as the English word, in the language's script.
 
 Some example text (sample names, a church name in Settings) was adapted to
 India by some translations and kept as in English by others. The "MoMo"
-offering examples are Ghanaian mobile money: Kannada and Marathi use UPI.
+offering examples are Ghanaian mobile money: Kannada, Marathi, Assamese and
+Odia use UPI; Urdu keeps MoMo for now (JazzCash, EasyPaisa or UPI would suit
+better).
 
-Odia (`or`) and Assamese (`as`) have Bibles and book names but no interface
-translation yet: to add one, copy `en.json` to `or.json`, empty its values,
-and follow "Adding a language" above.
+Urdu is written right to left. The operator window and the phone remote
+follow it (`isRightToLeft` in `../i18n.svelte.ts`); slides, the screens and
+the stage display do not. When reviewing Urdu, check that the section tags
+in examples ([Verse 1], [Chorus]) stay in English: the app reads them.
+
+### How you can help
+
+The most useful thing is a native speaker reading a language through, in
+the app: **Settings › Language**, then use it for a service. Where a word
+is wrong, too formal or too long for its button, change it in that
+language's file (keep the key and any `{placeholder}`), run
+`pnpm i18n:check`, and open a pull request, or open an issue listing the
+key, the current text and a better one. No coding needed.

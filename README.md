@@ -79,7 +79,8 @@ recognised from its script.
 Copy a song's lyrics on Google, a lyrics site or a church song site, and
 press **Paste Song** (or Ctrl+V / ⌘V in the song list): a new song opens,
 already set out as slides. The site's own text goes ("Source: Musixmatch",
-"You might also like", web addresses, chord lines); the writers, copyright
+"You might also like", web addresses); chord lines go into the song's chord
+sheet for the musicians, not onto the slides; the writers, copyright
 and CCLI number go into the song's details; section names in any spelling
 become sections, including Pallavi, Anupallavi and Charanam in English or
 in the scripts of India; a chorus written out again goes into the order;
@@ -101,6 +102,45 @@ Bengali's "o"). The spelling is made automatically and can't always be
 right, so **Copy into lyrics** writes it into the song where it can be
 corrected by hand.
 
+### Find songs by how they sound
+
+Search the song list in English letters and find songs in any script, however
+they were spelled: *nandri*, *nanri* and *nandree* all find நன்றி, and
+*yeshu*, *jesu* and *yesu* find യേശു and யேசு. Spelling differences that
+English letters can't settle (th/t, aa/a, ee/i, zh/l, doubled letters) are
+ignored. The index is built on this computer, in a fraction of a second for
+thousands of songs, and kept up to date as songs are saved.
+
+### Chords for the musicians
+
+A song can keep a chord sheet beside its lyrics, with the chords above the words
+as printed. Paste a chord sheet from a website, or open a ChordPro file, and
+the chords go into the sheet while the slides get only the words. In the song
+editor, **Chords** shows the sheet, and **Transpose** moves every chord up or
+down a semitone, keeping each over its word. Turn on **Settings › Stage
+display › Show chords** and the stage display shows the chords for the section
+on the screen. The congregation's screens never show chords.
+
+### A simple layout for new operators
+
+**Settings › Simple layout** keeps only what a Sunday service needs: songs,
+scripture, pictures and videos, the screens, phones, Black, Clear Text and
+alerts. Anything switched on keeps its button, so it can always be switched
+off, and switching the simple layout off brings everything back.
+
+### Backups, undo and help when things go wrong
+
+- Aradhana backs up the library every day, keeps a copy before every
+  upgrade, and can back up on demand (**Settings › Backups**). A backup can
+  be restored, or saved to a pen drive, from the same place.
+- A library that is damaged (after a power cut, say) is set aside and the
+  newest good backup is used, with a note saying so. Nothing is deleted.
+- A song or schedule item removed by mistake comes back with **Undo**,
+  for ten seconds after.
+- **Help › Save a Troubleshooting Report** writes a text file with the
+  version, the computer, the library's size and recent log lines (with your
+  home folder hidden), to send to whoever helps you.
+
 ### Fonts for every Indian script
 
 Noto Sans for Devanagari, Bengali/Assamese, Gurmukhi, Gujarati, Odia, Tamil,
@@ -109,11 +149,13 @@ automatically after whatever font a theme uses, so Indian text shows
 correctly on the projector and in the interface, even on computers with no
 Indian fonts installed. Each one can also be chosen as a theme font.
 
-### The interface in nine Indian languages
+### The interface in twelve Indian languages
 
-**Settings › Language** offers हिन्दी, বাংলা, मराठी, ગુજરાતી, ਪੰਜਾਬੀ, தமிழ்,
-తెలుగు, ಕನ್ನಡ and മലയാളം, as well as English, French and Twi. On a computer set
-to one of these languages, Aradhana starts in it.
+**Settings › Language** offers हिन्दी, বাংলা, অসমীয়া, ଓଡ଼ିଆ, मराठी, ગુજરાતી,
+ਪੰਜਾਬੀ, தமிழ், తెలుగు, ಕನ್ನಡ, മലയാളം and اردو, as well as English, French and
+Twi. On a computer set to one of these languages, Aradhana starts in it. In
+Urdu the operator window and the phone remote are laid out right to left;
+the screens show slides as their themes say.
 
 > [!IMPORTANT]
 > The interface translations were machine-drafted and have not yet been

@@ -5,6 +5,32 @@ SimpleWorship, which Aradhana is built on). The newest release is at the
 top. Each release's notes are also shown in the app when it offers the
 update.
 
+## Unreleased
+
+Not yet in a release. When the next version is made, this section becomes
+its notes (see docs/releasing.md).
+
+- **Assamese, Odia and Urdu interfaces** (Settings › Language), now twelve
+  Indian languages. Urdu lays out the operator window and the phone remote
+  right to left. All are machine drafts awaiting native speakers' review.
+- **Find songs by how they sound:** search in English letters finds songs
+  in any script, however they were spelled (*nanri*, *nandri*, *nandree*).
+- **Chords for the musicians:** a song can keep a chord sheet; pasted chord
+  sheets and ChordPro files keep their chords there; **Transpose** in the
+  song editor; the stage display can show the chords for the section on
+  the screen. The congregation's screens never show chords.
+- **Simple layout** (Settings) for new operators: only what a Sunday
+  service needs, with everything back when it is switched off.
+- **Backups:** daily, before every upgrade and on demand, with restore and
+  save-a-copy in Settings › Backups. A damaged library is set aside and the
+  newest good backup used, with a note.
+- **Undo** for a song deleted or a schedule item removed by mistake.
+- **Help › Save a Troubleshooting Report**, with your home folder hidden.
+- Safer imports: archives that would unpack to far more than their size are
+  refused, and importing a service never overwrites media already there.
+- The phone remote refuses connections from web pages on other sites.
+- Each release lists SHA-256 checksums of its downloads (SHA256SUMS.txt).
+
 ## 0.9.1 (13 December 2026)
 
 The first release of Aradhana: SimpleWorship with the languages and Bibles
