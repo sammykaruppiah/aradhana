@@ -111,6 +111,8 @@ Indian fonts installed. Each one can also be chosen as a theme font.
 
 ### The interface in nine Indian languages
 
+Screenshots of the interface in Tamil are in [`docs/screenshots/tamil/`](docs/screenshots/tamil/).
+
 **Settings › Language** offers हिन्दी, বাংলা, मराठी, ગુજરાતી, ਪੰਜਾਬੀ, தமிழ்,
 తెలుగు, ಕನ್ನಡ and മലയാളം, as well as English, French and Twi. On a computer set
 to one of these languages, Aradhana starts in it.
