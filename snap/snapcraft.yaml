@@ -26,6 +26,7 @@ license: GPL-3.0-or-later
 website: https://sammykaruppiah.github.io/aradhana/
 source-code: https://github.com/sammykaruppiah/aradhana
 issues: https://github.com/sammykaruppiah/aradhana/issues
+contact: https://sammykaruppiah.github.io/aradhana/legal/support.html
 icon: apps/desktop/src-tauri/icons/128x128@2x.png
 grade: stable
 confinement: strict
