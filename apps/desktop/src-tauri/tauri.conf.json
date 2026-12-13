@@ -104,10 +104,12 @@
     },
     "linux": {
       "deb": {
-        "depends": ["gstreamer1.0-plugins-good", "gstreamer1.0-plugins-bad", "gstreamer1.0-libav"]
+        "depends": ["gstreamer1.0-plugins-good", "gstreamer1.0-libav"],
+        "recommends": ["gstreamer1.0-plugins-bad"]
       },
       "rpm": {
-        "depends": ["gstreamer1-plugins-good", "gstreamer1-plugins-bad-free", "gstreamer1-libav"]
+        "depends": ["gstreamer1-plugins-good", "gstreamer1-libav"],
+        "recommends": ["gstreamer1-plugins-bad-free"]
       }
     }
   },
