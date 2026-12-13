@@ -1,6 +1,6 @@
 <!--
   @component
-  About SimpleWorship: the version, the licence, where to get help, and
+  About Aradhana: the version, the licence, where to get help, and
   the people and works it builds on.
 -->
 <script lang="ts">
@@ -26,7 +26,7 @@
 <Dialog title={t("about.title")} size="small" onclose={() => dialogs.close()}>
   <div class="about">
     <img class="icon" src={icon} alt="" width="96" height="96">
-    <h2>SimpleWorship</h2>
+    <h2>Aradhana</h2>
     <p class="version">{t("about.version", { version })}</p>
     {#if updates.fromStore}
       <p class="version">{t("updates.fromStore")}</p>

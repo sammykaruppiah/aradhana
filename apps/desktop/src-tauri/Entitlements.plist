@@ -3,7 +3,7 @@
 <!--
   Entitlements for signed macOS builds (see bundle.macOS in tauri.conf.json).
 
-  disable-library-validation: lets SimpleWorship load the NDI Runtime,
+  disable-library-validation: lets Aradhana load the NDI Runtime,
   which the user installs from ndi.video and which is signed by NDI, not
   by us. Without it, a signed build could not send NDI.
 

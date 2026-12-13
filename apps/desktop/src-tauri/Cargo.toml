@@ -1,6 +1,6 @@
 [package]
 name = "simpleworship-desktop"
-description = "SimpleWorship desktop app (Tauri shell)."
+description = "Aradhana desktop app (Tauri shell)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -18,7 +18,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 # Quit, Mission Control and the menu bar on a Mac, Task Manager on
 # Windows), so it is the app's name.
 [[bin]]
-name = "SimpleWorship"
+name = "Aradhana"
 path = "src/main.rs"
 
 [build-dependencies]

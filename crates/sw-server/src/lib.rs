@@ -1,8 +1,8 @@
 //! # sw-server
 //!
-//! SimpleWorship on the church's network: the phone remote, and stage
+//! Aradhana on the church's network: the phone remote, and stage
 //! displays on tablets. Phones connect to the computer running
-//! SimpleWorship over the local Wi-Fi; nothing goes through the internet.
+//! Aradhana over the local Wi-Fi; nothing goes through the internet.
 //!
 //! A phone is just another client of the same engine: it sends the same
 //! [`Command`]s as the operator window and receives the same

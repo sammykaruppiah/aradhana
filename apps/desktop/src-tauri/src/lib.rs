@@ -1,4 +1,4 @@
-//! # SimpleWorship desktop app
+//! # Aradhana desktop app
 //!
 //! A thin shell around `sw-core` and `sw-db`:
 //!
@@ -54,7 +54,7 @@ use tauri::Manager;
 
 use crate::state::AppState;
 
-/// Says why SimpleWorship cannot start (the library could not be opened)
+/// Says why Aradhana cannot start (the library could not be opened)
 /// in a message box, and quits. Without this, the app would close at once
 /// with the reason only in the log.
 #[cfg(desktop)]
@@ -68,11 +68,11 @@ fn cannot_start(app: &tauri::AppHandle, error: &(dyn std::error::Error + 'static
         let source = if distribution::installed_from_store() {
             "the Microsoft Store"
         } else {
-            "github.com/brvhprince/simpleworship/releases"
+            "github.com/OWNER/aradhana/releases"
         };
         format!(
             "Your songs, Bibles and settings were last used by a newer version of \
-             SimpleWorship, so this older version cannot open them.\n\n\
+             Aradhana, so this older version cannot open them.\n\n\
              Install the newest version from {source} and everything will be there, \
              as you left it. Nothing has been changed."
         )
@@ -82,15 +82,15 @@ fn cannot_start(app: &tauri::AppHandle, error: &(dyn std::error::Error + 'static
             .path()
             .app_log_dir()
             .map(|folder| folder.display().to_string())
-            .unwrap_or_else(|_| "SimpleWorship's log folder".into());
+            .unwrap_or_else(|_| "Aradhana's log folder".into());
         format!(
-            "SimpleWorship could not open its library of songs, Bibles and settings:\n\n\
+            "Aradhana could not open its library of songs, Bibles and settings:\n\n\
              {error}\n\nThe log has the details: {logs}"
         )
     };
     rfd::MessageDialog::new()
         .set_level(rfd::MessageLevel::Error)
-        .set_title("SimpleWorship cannot start")
+        .set_title("Aradhana cannot start")
         .set_description(message)
         .set_buttons(rfd::MessageButtons::Ok)
         .show();
@@ -106,7 +106,7 @@ fn cannot_start(_app: &tauri::AppHandle, error: &(dyn std::error::Error + 'stati
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     let builder = tauri::Builder::default()
-        // Cameras (Media › Cameras) are opened by SimpleWorship's own
+        // Cameras (Media › Cameras) are opened by Aradhana's own
         // windows, which only ever show its own pages: allow them without
         // a browser prompt, which would appear on the projector. macOS
         // still asks the user once (see Info.plist).
@@ -150,7 +150,7 @@ pub fn run() {
                 default_panic(info);
             }));
 
-            log::info!("SimpleWorship {} starting", app.package_info().version);
+            log::info!("Aradhana {} starting", app.package_info().version);
             let state = match AppState::load(app.handle()) {
                 Ok(state) => state,
                 Err(error) => cannot_start(app.handle(), &*error),
@@ -314,7 +314,7 @@ pub fn run() {
         ])
         .on_window_event(windows::on_window_event)
         .build(tauri::generate_context!())
-        .expect("SimpleWorship failed to start");
+        .expect("Aradhana failed to start");
 
     app.run(|_app, _event| {
         // macOS: a schedule or theme pack was double-clicked or dropped on
@@ -340,7 +340,7 @@ fn logging() -> tauri::plugin::TauriPlugin<tauri::Wry> {
         .targets([
             Target::new(TargetKind::Stdout),
             Target::new(TargetKind::LogDir {
-                file_name: Some("simpleworship".into()),
+                file_name: Some("aradhana".into()),
             }),
         ])
         .level(log::LevelFilter::Info)

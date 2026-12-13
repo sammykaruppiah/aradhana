@@ -1,4 +1,4 @@
-# Contributing to SimpleWorship
+# Contributing to Aradhana
 
 Thank you for helping! A few guidelines keep the code base pleasant to work in.
 
@@ -36,7 +36,7 @@ open any file and follow it.
   `packages/i18n/src/messages/en.json` and use `t("key")`. Then run
   `pnpm i18n:check --sync`, which adds the new key (empty) to the other
   languages for translators. See
-  [Translating SimpleWorship](packages/i18n/src/messages/README.md).
+  [Translating Aradhana](packages/i18n/src/messages/README.md).
 - Releases are described in [docs/releasing.md](docs/releasing.md).
 
 ## Before opening a pull request

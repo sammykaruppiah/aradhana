@@ -46,7 +46,7 @@ pub struct BibleInfo {
     pub copyright: String,
     /// How many verses it contains.
     pub verse_count: u32,
-    /// Whether it ships with SimpleWorship (and is re-added if deleted on a
+    /// Whether it ships with Aradhana (and is re-added if deleted on a
     /// fresh install).
     pub bundled: bool,
 }
@@ -74,7 +74,8 @@ pub struct Verse {
 pub struct BookOutline {
     /// The book.
     pub book: BookId,
-    /// The book's English name.
+    /// The book's name in the Bible's language if known ("यूहन्ना"),
+    /// otherwise in English ("John").
     pub name: String,
     /// The number of verses in each chapter: `chapters[0]` is chapter 1.
     pub chapters: Vec<u16>,
@@ -93,6 +94,10 @@ pub struct TranslationText {
     pub abbreviation: String,
     /// Its copyright notice.
     pub copyright: String,
+    /// Its language (`"en"`, `"hi"`, `"tam"`, …), so the passage is named in
+    /// it: "यूहन्ना 3:16" for a Hindi Bible. Empty in older schedule files.
+    #[serde(default)]
+    pub language: String,
     /// The verses, in order.
     pub verses: Vec<Verse>,
 }
@@ -165,7 +170,28 @@ pub struct VerseLine {
 
 /// `"John 3:16–18 (KJV · WEB)"`: the passage plus the translations.
 pub fn title(passage: &Passage, translations: &[TranslationText]) -> String {
-    format!("{passage} ({})", abbreviations(translations))
+    format!(
+        "{} ({})",
+        reference(passage, translations),
+        abbreviations(translations)
+    )
+}
+
+/// The passage named in the translations' languages: "यूहन्ना 3:16" for a
+/// Hindi Bible, "John 3:16 · யோவான் 3:16" for English beside Tamil. Each
+/// different spelling appears once, in the order of the translations.
+pub fn reference(passage: &Passage, translations: &[TranslationText]) -> String {
+    let mut names: Vec<String> = Vec::new();
+    for translation in translations {
+        let name = passage.display_in(&translation.language);
+        if !names.contains(&name) {
+            names.push(name);
+        }
+    }
+    if names.is_empty() {
+        return passage.to_string();
+    }
+    names.join(" · ")
 }
 
 fn abbreviations(translations: &[TranslationText]) -> String {
@@ -354,7 +380,11 @@ fn build_slides(
     budget: usize,
     options: ScriptureOptions,
 ) -> Vec<Slide> {
-    let caption = format!("{} ({})", passage, abbreviations(translations));
+    let caption = format!(
+        "{} ({})",
+        reference(passage, translations),
+        abbreviations(translations)
+    );
 
     let splittable = budget != usize::MAX && chunk.len() == 1;
     if splittable {
@@ -580,11 +610,30 @@ mod tests {
         BookId(43)
     }
 
+    #[test]
+    fn names_the_passage_in_each_translations_language() {
+        let passage = sw_bible::reference::parse("jn 3:16").unwrap().passage;
+        let mut english = translation("KJV", &[(3, 16, "For God so loved")]);
+        english.language = "en".into();
+        let mut hindi = translation("IRV", &[(3, 16, "क्योंकि परमेश्वर ने")]);
+        hindi.language = "hin".into();
+        assert_eq!(
+            reference(&passage, std::slice::from_ref(&hindi)),
+            "यूहन्ना 3:16"
+        );
+        assert_eq!(
+            title(&passage, &[english.clone(), hindi]),
+            "John 3:16 · यूहन्ना 3:16 (KJV · IRV)"
+        );
+        assert_eq!(title(&passage, &[english]), "John 3:16 (KJV)");
+    }
+
     fn translation(abbreviation: &str, verses: &[(u16, u16, &str)]) -> TranslationText {
         TranslationText {
             bible_id: Id::new(),
             abbreviation: abbreviation.into(),
             copyright: "Public Domain".into(),
+            language: String::new(),
             verses: verses
                 .iter()
                 .map(|&(chapter, verse, text)| Verse {

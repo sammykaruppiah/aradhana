@@ -1,6 +1,6 @@
 //! # sw-files
 //!
-//! Reading and writing SimpleWorship's own file formats: the `.sws`
+//! Reading and writing Aradhana's own file formats: the `.sws`
 //! schedule file (see [`schedule_file`]) and the `.swpack` theme pack (see
 //! [`pack_file`]).
 //!

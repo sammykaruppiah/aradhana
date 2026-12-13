@@ -32,6 +32,16 @@ export function textBoxStyle(box: TextBox): string {
 }
 
 /**
+ * The theme's font, followed by the bundled fonts for the scripts of India
+ * (see `fonts/fonts.css`), so Hindi, Tamil or Malayalam words show in a
+ * proper font whatever font the theme uses. Empty stays empty (inherit).
+ */
+export function withIndicFallback(family: string | null | undefined): string | null {
+  if (!family) return null;
+  return family.includes("Aradhana Indic") ? family : `${family}, "Aradhana Indic"`;
+}
+
+/**
  * Font and decoration of the slide text.
  *
  * The font *size* is deliberately left out: it is owned by the
@@ -39,7 +49,7 @@ export function textBoxStyle(box: TextBox): string {
  */
 export function textStyle(style: TextStyle): string {
   return css({
-    "font-family": style.fontFamily,
+    "font-family": withIndicFallback(style.fontFamily),
     "font-weight": style.fontWeight,
     "font-style": style.italic ? "italic" : "normal",
     "text-transform": style.uppercase ? "uppercase" : "none",
@@ -69,7 +79,7 @@ export function textStyle(style: TextStyle): string {
 export function labelStyle(label: FooterStyle, text: TextStyle, withSize: boolean): string {
   return css({
     "font-size": withSize ? `${label.fontSize}px` : null,
-    "font-family": label.fontFamily || text.fontFamily,
+    "font-family": withIndicFallback(label.fontFamily || text.fontFamily),
     "font-weight": label.bold ? 700 : 400,
     color: label.color || text.color,
     "text-align": label.align ?? text.align,

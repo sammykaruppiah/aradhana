@@ -11,7 +11,7 @@ CREATE TABLE bibles (
     abbreviation  TEXT    NOT NULL,
     language      TEXT    NOT NULL DEFAULT '',
     copyright     TEXT    NOT NULL DEFAULT '',
-    -- For Bibles that ship with SimpleWorship, a stable key ("kjv", "web")
+    -- For Bibles that ship with Aradhana, a stable key ("kjv", "web")
     -- so they are imported only once. NULL for the operator's own imports.
     bundled_key   TEXT    UNIQUE,
     created_at    INTEGER NOT NULL,

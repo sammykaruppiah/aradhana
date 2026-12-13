@@ -1,5 +1,5 @@
 /**
- * New versions of SimpleWorship, handled so they never get in the way of a
+ * New versions of Aradhana, handled so they never get in the way of a
  * service:
  *
  * - The app looks for one at startup (after a minute) and once a day, if
@@ -11,7 +11,7 @@
  *
  * Updates come from the project's GitHub releases and are checked against
  * the project's signing key (see `src-tauri/tauri.conf.json`), so only
- * real SimpleWorship releases are installed.
+ * real Aradhana releases are installed.
  *
  * A copy from the Microsoft Store is updated by the Store instead: it never
  * looks for updates itself, and the buttons and setting for them are hidden

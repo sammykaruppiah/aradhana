@@ -43,7 +43,7 @@
 
 <header class="toolbar">
   <div class="bar">
-    <span class="brand">SimpleWorship</span>
+    <span class="brand">Aradhana</span>
 
     <div class="group">
       <Popover

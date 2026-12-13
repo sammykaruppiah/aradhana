@@ -66,7 +66,7 @@ pub struct PackContents {
 struct PackDocument {
     /// See the [module docs](self) on versioning.
     format_version: u32,
-    /// Which program wrote the file, e.g. "SimpleWorship 0.9.0". For
+    /// Which program wrote the file, e.g. "Aradhana 0.9.0". For
     /// troubleshooting only.
     #[serde(default)]
     generator: String,
@@ -86,12 +86,12 @@ pub struct PackMedia<'a> {
 #[derive(Debug, Error)]
 pub enum PackFileError {
     /// The bytes are not a zip archive, or the archive has no `pack.json`.
-    #[error("this is not a SimpleWorship theme pack")]
+    #[error("this is not a Aradhana theme pack")]
     NotAPack,
 
-    /// The file was made by a newer SimpleWorship.
+    /// The file was made by a newer Aradhana.
     #[error(
-        "this pack was made with a newer version of SimpleWorship \
+        "this pack was made with a newer version of Aradhana \
          (format {found}, this version reads up to {supported}); please update"
     )]
     NewerVersion {
@@ -198,7 +198,7 @@ pub fn write_pack_to<W: Write + Seek>(
 ) -> Result<W, PackFileError> {
     let document = PackDocument {
         format_version: PACK_FORMAT_VERSION,
-        generator: format!("SimpleWorship {}", env!("CARGO_PKG_VERSION")),
+        generator: format!("Aradhana {}", env!("CARGO_PKG_VERSION")),
         contents: contents.clone(),
     };
     // Pretty-printed, so people sharing packs can read what is in one.

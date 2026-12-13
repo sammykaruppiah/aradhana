@@ -1,7 +1,7 @@
 {
-  "name": "SimpleWorship Remote",
-  "short_name": "SimpleWorship",
-  "description": "Control SimpleWorship from your phone.",
+  "name": "Aradhana Remote",
+  "short_name": "Aradhana",
+  "description": "Control Aradhana from your phone.",
   "start_url": "/",
   "display": "standalone",
   "orientation": "any",

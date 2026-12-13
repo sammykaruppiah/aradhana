@@ -7,7 +7,7 @@ import type { Command, EngineEvent, EngineSnapshot } from "./generated/bindings.
 export const ENGINE_EVENT = "engine://event";
 
 /**
- * A connection to the SimpleWorship engine.
+ * A connection to the Aradhana engine.
  *
  * UI code depends only on this interface, so the same components work in
  * the desktop app (Tauri IPC) and, later, a phone remote (WebSocket).

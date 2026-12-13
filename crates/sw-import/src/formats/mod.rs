@@ -49,7 +49,7 @@ pub fn read_file(path: &Path) -> ImportReport {
         "txt" if songselect::is_songselect_text(&text) => songselect::read_text(&source, &text),
         "txt" => plain::read(&source, &text),
         _ => {
-            report.problem(source, "this is not a song file SimpleWorship can read");
+            report.problem(source, "this is not a song file Aradhana can read");
             report
         }
     }

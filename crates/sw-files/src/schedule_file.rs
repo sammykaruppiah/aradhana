@@ -14,7 +14,7 @@
 //! ## Versioning
 //!
 //! `formatVersion` goes up whenever a change would confuse an older
-//! SimpleWorship. Opening a file with a *newer* version is refused with a
+//! Aradhana. Opening a file with a *newer* version is refused with a
 //! clear message instead of silently losing data. Unknown fields are
 //! ignored, so adding optional fields does not need a new version.
 //!
@@ -64,7 +64,7 @@ pub struct ScheduleContents {
 struct ScheduleDocument {
     /// See the [module docs](self) on versioning.
     format_version: u32,
-    /// Which program wrote the file, e.g. "SimpleWorship 0.1.0". For
+    /// Which program wrote the file, e.g. "Aradhana 0.1.0". For
     /// troubleshooting only; never used to make decisions.
     generator: String,
     /// The schedule itself.
@@ -89,12 +89,12 @@ pub struct MediaSource<'a> {
 #[derive(Debug, Error)]
 pub enum ScheduleFileError {
     /// The bytes are not a zip archive, or the archive has no schedule.
-    #[error("this is not a SimpleWorship schedule file")]
+    #[error("this is not a Aradhana schedule file")]
     NotASchedule,
 
-    /// The file was made by a newer SimpleWorship.
+    /// The file was made by a newer Aradhana.
     #[error(
-        "this schedule was made with a newer version of SimpleWorship \
+        "this schedule was made with a newer version of Aradhana \
          (format {found}, this version reads up to {supported}); please update"
     )]
     NewerVersion {
@@ -236,7 +236,7 @@ pub fn write_schedule_to<W: Write + Seek>(
 ) -> Result<W, ScheduleFileError> {
     let document = ScheduleDocument {
         format_version: version_needed(&contents.schedule, !media.is_empty()),
-        generator: format!("SimpleWorship {}", env!("CARGO_PKG_VERSION")),
+        generator: format!("Aradhana {}", env!("CARGO_PKG_VERSION")),
         schedule: contents.schedule.clone(),
         themes: contents.themes.clone(),
         media: contents.media.clone(),

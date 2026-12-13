@@ -20,6 +20,15 @@ const BUNDLED_FONTS: &[&str] = &[
     "Lato",
     "Merriweather",
     "Montserrat",
+    "Noto Sans Bengali",
+    "Noto Sans Devanagari",
+    "Noto Sans Gujarati",
+    "Noto Sans Gurmukhi",
+    "Noto Sans Kannada",
+    "Noto Sans Malayalam",
+    "Noto Sans Oriya",
+    "Noto Sans Tamil",
+    "Noto Sans Telugu",
     "Open Sans",
 ];
 
@@ -73,7 +82,7 @@ pub async fn fonts_list() -> Vec<String> {
 /// The output (WebView2) finds fonts through DirectWrite, so the list comes
 /// from DirectWrite too. It includes fonts that installers and font managers
 /// put outside `C:\Windows\Fonts` (Windows keeps those in the registry),
-/// and fonts installed while SimpleWorship is open.
+/// and fonts installed while Aradhana is open.
 #[cfg(windows)]
 fn installed_fonts() -> BTreeSet<String> {
     dwrote::FontCollection::get_system(true)

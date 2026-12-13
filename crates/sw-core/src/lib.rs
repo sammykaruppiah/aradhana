@@ -1,6 +1,6 @@
 //! # sw-core
 //!
-//! The heart of SimpleWorship: the domain model (songs, schedules, themes,
+//! The heart of Aradhana: the domain model (songs, schedules, themes,
 //! slides) and the [`Engine`](engine::Engine), the state machine that decides
 //! what is in preview, what is live, and what every output screen should draw.
 //!

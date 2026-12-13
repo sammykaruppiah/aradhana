@@ -1,5 +1,5 @@
 /**
- * Entry point for every SimpleWorship window. Which screen to show is
+ * Entry point for every Aradhana window. Which screen to show is
  * decided by `App.svelte` from the `?view=` query parameter.
  */
 

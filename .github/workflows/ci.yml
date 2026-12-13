@@ -1,4 +1,4 @@
-# Lint, test and build SimpleWorship on every push and pull request.
+# Lint, test and build Aradhana on every push and pull request.
 name: CI
 
 on:

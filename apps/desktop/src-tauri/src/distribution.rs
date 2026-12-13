@@ -1,10 +1,10 @@
-//! How this copy of SimpleWorship was installed, and so who updates it.
+//! How this copy of Aradhana was installed, and so who updates it.
 //!
 //! Copies from GitHub (the NSIS installer, the macOS and Linux bundles)
 //! update themselves through the updater plugin. A copy from the Microsoft
 //! Store must not: the Store updates it, Store policy forbids apps that
 //! update themselves from elsewhere, and running the NSIS installer from a
-//! Store copy would put a second, separate SimpleWorship on the computer
+//! Store copy would put a second, separate Aradhana on the computer
 //! (Store apps keep their settings in their own package folder).
 //!
 //! Detection also includes sideloaded MSIX packages. The repository has no
@@ -61,15 +61,13 @@ mod tests {
 
     #[test]
     fn exe_inside_windows_apps_is_packaged() {
-        let exe = Path::new(
-            "C:/Program Files/WindowsApps/SimpleWorship_0.5.3.0_x64__abc/SimpleWorship.exe",
-        );
+        let exe = Path::new("C:/Program Files/WindowsApps/Aradhana_0.5.3.0_x64__abc/Aradhana.exe");
         assert!(is_packaged_exe(exe));
     }
 
     #[test]
     fn ordinary_install_is_not_packaged() {
-        let exe = Path::new("C:/Program Files/SimpleWorship/SimpleWorship.exe");
+        let exe = Path::new("C:/Program Files/Aradhana/Aradhana.exe");
         assert!(!is_packaged_exe(exe));
     }
 
@@ -78,7 +76,7 @@ mod tests {
         let folder = std::env::temp_dir().join(format!("sw-msix-{}", std::process::id()));
         std::fs::create_dir_all(&folder).unwrap();
         std::fs::write(folder.join("AppxManifest.xml"), "<Package/>").unwrap();
-        let packaged = is_packaged_exe(&folder.join("SimpleWorship.exe"));
+        let packaged = is_packaged_exe(&folder.join("Aradhana.exe"));
         std::fs::remove_dir_all(&folder).unwrap();
         assert!(packaged);
     }

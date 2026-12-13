@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Sets SimpleWorship's version everywhere it is written down: the Cargo
+ * Sets Aradhana's version everywhere it is written down: the Cargo
  * workspace (which the app and its installers use) and every package.json.
  *
  *   pnpm set-version 0.2.0

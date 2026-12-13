@@ -1,4 +1,4 @@
-//! Slide decks: presentations made in SimpleWorship's own editor, imported
+//! Slide decks: presentations made in Aradhana's own editor, imported
 //! PDFs, and slideshows of pictures.
 //!
 //! A deck is an ordered list of slides. Each slide is a canvas of
@@ -94,7 +94,7 @@ pub const TITLE_ROLE: &str = "00000000-0000-7000-8000-000000000010";
 pub const BODY_ROLE: &str = "00000000-0000-7000-8000-000000000011";
 
 /// Reads an element's `role`. Unlike other ids, a role that is not a UUID
-/// is accepted, because SimpleWorship 0.5.0 saved its template boxes with
+/// is accepted, because Aradhana 0.5.0 saved its template boxes with
 /// the roles `"title"` and `"body"`: those become [`TITLE_ROLE`] and
 /// [`BODY_ROLE`], an empty role a role of its own, and any other text the
 /// same made-up id every time (so boxes that shared it still share one).

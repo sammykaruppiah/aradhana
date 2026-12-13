@@ -13,7 +13,7 @@
 //! ```
 //!
 //! Directives give the song details and the sections; chords in square
-//! brackets are removed (SimpleWorship does not show chords yet).
+//! brackets are removed (Aradhana does not show chords yet).
 
 use sw_core::lyrics::SectionLabel;
 

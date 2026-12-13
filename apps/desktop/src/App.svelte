@@ -1,6 +1,6 @@
 <!--
   @component
-  Picks the screen for this window. Every SimpleWorship window loads the same
+  Picks the screen for this window. Every Aradhana window loads the same
   page; the Rust side opens it with `?view=output`, `?view=stage`, `?view=stream` or `?view=ndi`
   (see `src-tauri/src/windows.rs`). Without a view it is the operator window.
 -->

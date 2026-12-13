@@ -2,7 +2,7 @@
   "name": "@simpleworship/protocol",
   "version": "0.9.0",
   "private": true,
-  "description": "Types and transport interface shared by every SimpleWorship front end.",
+  "description": "Types and transport interface shared by every Aradhana front end.",
   "license": "GPL-3.0-or-later",
   "type": "module",
   "exports": {

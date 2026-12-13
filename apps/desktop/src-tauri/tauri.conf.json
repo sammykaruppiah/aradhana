@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "SimpleWorship",
-  "identifier": "org.simpleworship.app",
+  "productName": "Aradhana",
+  "identifier": "org.aradhana.app",
   "build": {
     "beforeDevCommand": "pnpm --filter @simpleworship/remote build && pnpm dev",
     "devUrl": "http://localhost:1420",
@@ -12,7 +12,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "SimpleWorship",
+        "title": "Aradhana",
         "width": 1440,
         "height": 900,
         "minWidth": 1024,
@@ -41,7 +41,7 @@
     "active": true,
     "targets": "all",
     "category": "Productivity",
-    "shortDescription": "Free, open-source worship presentation software.",
+    "shortDescription": "Free, open-source worship presentation software, with the languages and Bibles of India.",
     "licenseFile": "../../../LICENSE",
     "icon": [
       "icons/32x32.png",
@@ -55,25 +55,37 @@
       "../../../resources/bibles/engwebp_usfm.zip": "bibles/engwebp_usfm.zip",
       "../../../resources/bibles/twiasante_usfm.zip": "bibles/twiasante_usfm.zip",
       "../../../resources/bibles/fraLSG_usfm.zip": "bibles/fraLSG_usfm.zip",
+      "../../../resources/bibles/hin2017_usfm.zip": "bibles/hin2017_usfm.zip",
+      "../../../resources/bibles/mar_usfm.zip": "bibles/mar_usfm.zip",
+      "../../../resources/bibles/benirv_usfm.zip": "bibles/benirv_usfm.zip",
+      "../../../resources/bibles/asmfb_usfm.zip": "bibles/asmfb_usfm.zip",
+      "../../../resources/bibles/guj2017_usfm.zip": "bibles/guj2017_usfm.zip",
+      "../../../resources/bibles/pan_usfm.zip": "bibles/pan_usfm.zip",
+      "../../../resources/bibles/ory_usfm.zip": "bibles/ory_usfm.zip",
+      "../../../resources/bibles/tam2017_usfm.zip": "bibles/tam2017_usfm.zip",
+      "../../../resources/bibles/tel2017_usfm.zip": "bibles/tel2017_usfm.zip",
+      "../../../resources/bibles/kanirv_usfm.zip": "bibles/kanirv_usfm.zip",
+      "../../../resources/bibles/mal_usfm.zip": "bibles/mal_usfm.zip",
+      "../../../resources/bibles/mal2015_usfm.zip": "bibles/mal2015_usfm.zip",
       "../../remote/dist/": "remote/"
     },
-    "publisher": "SimpleWorship contributors",
-    "copyright": "\u00a9 SimpleWorship contributors. GPL-3.0-or-later.",
-    "homepage": "https://github.com/brvhprince/simpleworship",
+    "publisher": "Aradhana contributors",
+    "copyright": "\u00a9 Aradhana and SimpleWorship contributors. GPL-3.0-or-later.",
+    "homepage": "https://github.com/OWNER/aradhana",
     "fileAssociations": [
       {
         "ext": ["sws"],
-        "name": "SimpleWorship Schedule",
-        "description": "SimpleWorship schedule",
+        "name": "Aradhana Schedule",
+        "description": "Aradhana schedule",
         "role": "Editor",
-        "mimeType": "application/x-simpleworship-schedule"
+        "mimeType": "application/x-aradhana-schedule"
       },
       {
         "ext": ["swpack"],
-        "name": "SimpleWorship Theme Pack",
-        "description": "SimpleWorship themes and lower thirds",
+        "name": "Aradhana Theme Pack",
+        "description": "Aradhana themes and lower thirds",
         "role": "Viewer",
-        "mimeType": "application/x-simpleworship-pack"
+        "mimeType": "application/x-aradhana-pack"
       }
     ],
     "macOS": {
@@ -100,9 +112,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEUxNTk4MDU2QjYxMkM5MEIKUldRTHlSSzJWb0JaNGZheWJSRVNFOGE5aHdtVWdsQ1N0TUlJcGJ3MHZ1Z1cxS1pnb0llYjBmNnEK",
-      "endpoints": [
-        "https://github.com/brvhprince/simpleworship/releases/latest/download/latest.json"
-      ],
+      "endpoints": ["https://github.com/OWNER/aradhana/releases/latest/download/latest.json"],
       "windows": {
         "installMode": "passive"
       }

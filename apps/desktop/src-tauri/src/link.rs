@@ -1,4 +1,4 @@
-//! Joining another SimpleWorship computer (the host, the one running the
+//! Joining another Aradhana computer (the host, the one running the
 //! service) over the church network, as a second operator or a mirror.
 //!
 //! A joined computer runs the host's service, not its own: this module
@@ -43,7 +43,7 @@ use crate::plain_http;
 use crate::state::AppState;
 
 /// The network service hosts announce themselves with (see `remote.rs`).
-pub const SERVICE_TYPE: &str = "_simpleworship._tcp.local.";
+pub const SERVICE_TYPE: &str = "_aradhana._tcp.local.";
 
 /// Sent to every window when the link's status changes. Keep in sync with
 /// `apps/desktop/src/lib/link.svelte.ts`.
@@ -165,7 +165,7 @@ pub struct FoundHost {
     pub name: String,
     /// Its address, e.g. `http://192.168.1.20:7270`.
     pub address: String,
-    /// Its SimpleWorship version.
+    /// Its Aradhana version.
     pub version: String,
     /// It runs the same version as this computer (needed to join).
     pub compatible: bool,
@@ -697,7 +697,7 @@ pub async fn link_join(
     let settings = LinkSettings {
         address,
         token: answer.token,
-        host_name: hello.name.unwrap_or_else(|| "SimpleWorship".into()),
+        host_name: hello.name.unwrap_or_else(|| "Aradhana".into()),
         role: answer.role,
     };
     save(&app, Some(&settings))?;

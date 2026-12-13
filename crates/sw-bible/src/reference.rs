@@ -20,6 +20,9 @@
 //! | `isa 53; 55:1`     | `;` starts a new chapter      |
 //! | `john 3:`          | John 3 (still typing)         |
 //!
+//! Book names may also be typed in the languages of India, with their own
+//! digits or ASCII ones: `यूहन्ना ३:१६`, `யோவான் 3:16`, `1 కొరింతీ 13`.
+//!
 //! A book name may be partial (`"joh"`). When it could be several books,
 //! the first in canonical order is chosen and the others are returned as
 //! [`ParsedReference::alternatives`], so the UI can offer them.
@@ -30,7 +33,7 @@ use serde::{Deserialize, Serialize};
 use thiserror::Error;
 use ts_rs::TS;
 
-use crate::books::{BOOKS, BookId, normalize_name};
+use crate::books::{BOOKS, BookId, ascii_digits, local_matches, normalize_name};
 
 /// A position in a chapter. `verse: None` means "the whole chapter": the
 /// first verse when it starts a range, the last verse when it ends one.
@@ -99,6 +102,7 @@ pub enum ReferenceError {
 
 /// Parses a typed reference. See the [module docs](self) for what is accepted.
 pub fn parse(input: &str) -> Result<ParsedReference, ReferenceError> {
+    let input = ascii_digits(input);
     let input = input.trim();
     if input.is_empty() {
         return Err(ReferenceError::Empty);
@@ -139,11 +143,19 @@ fn find_book(typed: &str) -> Result<(BookId, Vec<BookId>), ReferenceError> {
     if let Some(book) = BOOKS.iter().find(|book| book.matches_exactly(&key)) {
         return Ok((book.id, Vec::new()));
     }
+    if let Some(book) = local_matches(&key, false).next() {
+        return Ok((book, Vec::new()));
+    }
 
-    let mut candidates = BOOKS
+    let mut candidates: Vec<BookId> = BOOKS
         .iter()
         .filter(|book| book.matches_prefix(&key))
-        .map(|book| book.id);
+        .map(|book| book.id)
+        .chain(local_matches(&key, true))
+        .collect();
+    candidates.sort();
+    candidates.dedup();
+    let mut candidates = candidates.into_iter();
     let first = candidates
         .next()
         .ok_or_else(|| ReferenceError::UnknownBook(typed.to_owned()))?;
@@ -343,19 +355,23 @@ fn unexpected(token: Token) -> ReferenceError {
     ReferenceError::Unexpected(text)
 }
 
-impl fmt::Display for Passage {
-    /// Formats the passage the way it is printed in books:
-    /// "John 3:16–18", "Romans 8:28, 31–39", "Psalm 23".
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let mut name = self.book.name();
-        // "Psalm 23", but "Psalms 1–3".
-        let single_chapter =
-            self.ranges.len() == 1 && self.ranges[0].start.chapter == self.ranges[0].end.chapter;
-        if name == "Psalms" && single_chapter {
-            name = "Psalm".to_owned();
+impl Passage {
+    /// The passage with its book named in a language (`"hi"`, `"ta"`, …),
+    /// e.g. "यूहन्ना 3:16–18". Languages without a table of book names, and
+    /// English, read as [`Display`](fmt::Display) does.
+    pub fn display_in(&self, language: &str) -> String {
+        let name = self.book.name_in(language);
+        if name == self.book.name() {
+            return self.to_string();
         }
-        write!(f, "{name} ")?;
+        let mut text = format!("{name} ");
+        // Writing to a String cannot fail.
+        let _ = self.write_numbers(&mut text);
+        text
+    }
 
+    /// "3:16–18; 4:1": the chapter-and-verse part.
+    fn write_numbers(&self, f: &mut impl fmt::Write) -> fmt::Result {
         let mut previous_chapter: Option<u16> = None;
         for (index, range) in self.ranges.iter().enumerate() {
             // Within the same chapter, later ranges leave out the chapter.
@@ -371,7 +387,23 @@ impl fmt::Display for Passage {
     }
 }
 
-fn write_range(f: &mut fmt::Formatter<'_>, range: &VerseRange, omit_chapter: bool) -> fmt::Result {
+impl fmt::Display for Passage {
+    /// Formats the passage the way it is printed in books:
+    /// "John 3:16–18", "Romans 8:28, 31–39", "Psalm 23".
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let mut name = self.book.name();
+        // "Psalm 23", but "Psalms 1–3".
+        let single_chapter =
+            self.ranges.len() == 1 && self.ranges[0].start.chapter == self.ranges[0].end.chapter;
+        if name == "Psalms" && single_chapter {
+            name = "Psalm".to_owned();
+        }
+        write!(f, "{name} ")?;
+        self.write_numbers(f)
+    }
+}
+
+fn write_range(f: &mut impl fmt::Write, range: &VerseRange, omit_chapter: bool) -> fmt::Result {
     let VerseRange { start, end } = range;
 
     match start.verse {
@@ -397,6 +429,43 @@ mod tests {
     /// Parses and formats, so the expected value is easy to read.
     fn canonical(input: &str) -> String {
         parse(input).unwrap().passage.to_string()
+    }
+
+    #[test]
+    fn accepts_book_names_in_the_languages_of_india() {
+        let cases = [
+            ("यूहन्ना 3:16", "John 3:16"),
+            ("यूहन्ना ३:१६", "John 3:16"),
+            ("यूह. 3:16-18", "John 3:16–18"),
+            ("1 कुरिन्थियों 13:4-7", "1 Corinthians 13:4–7"),
+            ("யோவான் 3:16", "John 3:16"),
+            ("ஆதியாகமம் 1", "Genesis 1"),
+            ("యోహాను 3:16", "John 3:16"),
+            ("യോഹന്നാൻ 3:16", "John 3:16"),
+            ("ಯೋಹಾನನು 3:16", "John 3:16"),
+            ("যোহন 3:16", "John 3:16"),
+            ("ଯୋହନ ୩:୧୬", "John 3:16"),
+            ("ਯੂਹੰਨਾ 3:16", "John 3:16"),
+            ("યોહાન 3:16", "John 3:16"),
+            ("योहान 3:16", "John 3:16"),
+        ];
+        for (typed, expected) in cases {
+            assert_eq!(canonical(typed), expected, "typed {typed:?}");
+        }
+        // Partly typed: "यूह" is the start of यूहन्ना (John) and of the letters of John.
+        let parsed = parse("यूह 3").unwrap();
+        assert_eq!(parsed.passage.book, BookId(43));
+    }
+
+    #[test]
+    fn writes_passages_in_the_bibles_language() {
+        let passage = parse("jn 3:16-18").unwrap().passage;
+        assert_eq!(passage.display_in("hi"), "यूहन्ना 3:16–18");
+        assert_eq!(passage.display_in("tam"), "யோவான் 3:16–18");
+        assert_eq!(passage.display_in("en"), "John 3:16–18");
+        assert_eq!(passage.display_in("fr"), "John 3:16–18");
+        let psalm = parse("ps 23").unwrap().passage;
+        assert_eq!(psalm.display_in(""), "Psalm 23");
     }
 
     #[test]

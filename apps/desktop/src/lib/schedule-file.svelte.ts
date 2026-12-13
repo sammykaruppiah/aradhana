@@ -26,7 +26,7 @@ const SCHEDULE_FILE_EVENT = "schedule-file://status";
 const OPEN_FILE_EVENT = "app://open-file";
 
 /** File type filter for the open and save dialogs. */
-const SCHEDULE_FILTERS = [{ name: "SimpleWorship Schedule", extensions: ["sws"] }];
+const SCHEDULE_FILTERS = [{ name: "Aradhana Schedule", extensions: ["sws"] }];
 
 class ScheduleFileStore {
   /** The current file name and whether it has unsaved changes. */
@@ -62,7 +62,7 @@ class ScheduleFileStore {
     // A joined computer runs the main computer's schedule, not its own.
     if (!link.joined) await this.#offerRestore();
 
-    // The file SimpleWorship was started with, if any.
+    // The file Aradhana was started with, if any.
     const launchedWith = await api.launchReady();
     if (launchedWith) await this.#openFromOutside(launchedWith);
 
@@ -161,7 +161,7 @@ class ScheduleFileStore {
   #setStatus(status: ScheduleFileStatus): void {
     this.status = status;
     const unsaved = status.dirty ? " •" : "";
-    void getCurrentWindow().setTitle(`${status.name}${unsaved} — SimpleWorship`);
+    void getCurrentWindow().setTitle(`${status.name}${unsaved} — Aradhana`);
   }
 
   /**

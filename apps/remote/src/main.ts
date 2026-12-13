@@ -1,5 +1,5 @@
 /**
- * Entry point of the phone remote. SimpleWorship serves this page to
+ * Entry point of the phone remote. Aradhana serves this page to
  * phones and tablets on the church's network (see `crates/sw-server`).
  */
 

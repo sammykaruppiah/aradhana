@@ -434,7 +434,7 @@ fn client() -> AppResult<reqwest::Client> {
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
     reqwest::Client::builder()
-        .user_agent(concat!("SimpleWorship/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Aradhana/", env!("CARGO_PKG_VERSION")))
         .timeout(TIMEOUT)
         .build()
         .map_err(|error| network(&error))

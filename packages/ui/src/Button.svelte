@@ -1,6 +1,6 @@
 <!--
   @component
-  A button in SimpleWorship style.
+  A button in Aradhana style.
 
   - `variant`: "default", "primary" (the main action) or "live" (affects
     what the audience sees).

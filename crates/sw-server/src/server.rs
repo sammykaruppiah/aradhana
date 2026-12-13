@@ -85,7 +85,7 @@ pub struct PairRequest {
 /// Why the server could not start.
 #[derive(Debug, thiserror::Error)]
 pub enum ServerError {
-    /// The port is in use (another program, or SimpleWorship twice).
+    /// The port is in use (another program, or Aradhana twice).
     #[error("could not use port {port}: {source}")]
     Port {
         /// The port.
@@ -106,11 +106,11 @@ pub struct ServerConfig {
     pub phones: bool,
     /// The key of the browser source link, if the browser source is on.
     pub stream_key: Option<String>,
-    /// SimpleWorship's version: another computer joining must match it.
+    /// Aradhana's version: another computer joining must match it.
     pub app_version: String,
     /// What other computers list this one as (the church or computer name).
     pub computer_name: String,
-    /// Identifies this running copy of SimpleWorship, so a computer never
+    /// Identifies this running copy of Aradhana, so a computer never
     /// lists or joins itself.
     pub instance: String,
 }
@@ -334,12 +334,12 @@ impl RemoteServer {
 
 // ── Routes ───────────────────────────────────────────────────────────────
 
-/// Lets a phone or computer check it found SimpleWorship, and which: its
+/// Lets a phone or computer check it found Aradhana, and which: its
 /// name, version and protocol (a joining computer must have the same
 /// version).
 async fn hello(State(shared): State<Arc<Shared>>) -> Json<serde_json::Value> {
     Json(serde_json::json!({
-        "app": "SimpleWorship",
+        "app": "Aradhana",
         "protocol": crate::PROTOCOL_VERSION,
         "version": shared.app_version,
         "name": shared.computer_name,

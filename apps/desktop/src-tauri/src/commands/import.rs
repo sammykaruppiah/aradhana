@@ -69,7 +69,7 @@ pub struct PreviewMedia {
     pub data_folder: String,
     /// Where the file was found, if it was.
     pub path: Option<String>,
-    /// What it is, or `None` for a format SimpleWorship cannot show (e.g. WMV).
+    /// What it is, or `None` for a format Aradhana cannot show (e.g. WMV).
     pub kind: Option<MediaKind>,
     /// The media library already has it (same title and size).
     pub duplicate: bool,
@@ -146,7 +146,7 @@ pub async fn import_scan(folder: Option<String>) -> Vec<FoundSource> {
         .unwrap_or_default()
 }
 
-/// The first time SimpleWorship runs, scans the usual locations and
+/// The first time Aradhana runs, scans the usual locations and
 /// returns what it found (often nothing). Later calls return nothing, so
 /// the operator is only asked once; File › Import from Other Software…
 /// is always there afterwards.

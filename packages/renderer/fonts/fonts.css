@@ -1,9 +1,10 @@
 /*
- * Fonts bundled with SimpleWorship, so a theme looks the same on every
+ * Fonts bundled with Aradhana, so a theme looks the same on every
  * computer. All are licensed under the SIL Open Font License (see each
  * folder's OFL.txt). They are trimmed to Latin scripts (including the
  * extended letters used by many African and European languages); other
- * scripts fall back to the computer's own fonts automatically.
+ * scripts fall back to the computer's own fonts automatically, except the
+ * scripts of India, which have Noto Sans below.
  *
  * Import once per app: `import "@simpleworship/renderer/fonts.css";`
  */
@@ -94,4 +95,191 @@
   font-weight: 400;
   font-style: normal;
   font-display: block;
+}
+
+/*
+ * Noto Sans for the scripts of India (Hindi, Marathi, Bengali, Assamese,
+ * Punjabi, Gujarati, Odia, Tamil, Telugu, Kannada, Malayalam), SIL Open
+ * Font License (noto-indic/OFL.txt). Each is a family of its own for the
+ * theme designer, and all together form "Aradhana Indic", which the
+ * renderer adds after every theme font: a theme in Montserrat or Arial still
+ * shows Hindi or Tamil words in a proper font, on any computer.
+ */
+
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  src: url("./noto-indic/NotoSans-devanagari.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839,
+    U+A8E0-A8FF, U+11B00-11B0A;
+}
+
+@font-face {
+  font-family: "Aradhana Indic";
+  src: url("./noto-indic/NotoSans-devanagari.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0900-097F, U+1CD0-1CF4, U+1CF7-1CF9, U+200C-200D, U+20A8, U+20B9, U+20F0, U+25CC, U+A830-A839,
+    U+A8E0-A8FF, U+11B00-11B0A;
+}
+
+@font-face {
+  font-family: "Noto Sans Bengali";
+  src: url("./noto-indic/NotoSans-bengali.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1;
+}
+
+@font-face {
+  font-family: "Aradhana Indic";
+  src: url("./noto-indic/NotoSans-bengali.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0980-09FE, U+1CD0, U+1CD2, U+1CD5-1CD6, U+1CD8, U+1CE1, U+1CEA, U+1CED, U+1CF2, U+1CF5-1CF7, U+200C-200D, U+20B9, U+25CC, U+A8F1;
+}
+
+@font-face {
+  font-family: "Noto Sans Gurmukhi";
+  src: url("./noto-indic/NotoSans-gurmukhi.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0A01-0A76, U+200C-200D, U+20B9, U+25CC, U+262C, U+A830-A839;
+}
+
+@font-face {
+  font-family: "Aradhana Indic";
+  src: url("./noto-indic/NotoSans-gurmukhi.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0A01-0A76, U+200C-200D, U+20B9, U+25CC, U+262C, U+A830-A839;
+}
+
+@font-face {
+  font-family: "Noto Sans Gujarati";
+  src: url("./noto-indic/NotoSans-gujarati.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0951-0952, U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839;
+}
+
+@font-face {
+  font-family: "Aradhana Indic";
+  src: url("./noto-indic/NotoSans-gujarati.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0951-0952, U+0964-0965, U+0A80-0AFF, U+200C-200D, U+20B9, U+25CC, U+A830-A839;
+}
+
+@font-face {
+  font-family: "Noto Sans Oriya";
+  src: url("./noto-indic/NotoSans-oriya.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0951-0952, U+0964-0965, U+0B01-0B77, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC;
+}
+
+@font-face {
+  font-family: "Aradhana Indic";
+  src: url("./noto-indic/NotoSans-oriya.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0951-0952, U+0964-0965, U+0B01-0B77, U+1CDA, U+1CF2, U+200C-200D, U+20B9, U+25CC;
+}
+
+@font-face {
+  font-family: "Noto Sans Tamil";
+  src: url("./noto-indic/NotoSans-tamil.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
+}
+
+@font-face {
+  font-family: "Aradhana Indic";
+  src: url("./noto-indic/NotoSans-tamil.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0964-0965, U+0B82-0BFA, U+200C-200D, U+20B9, U+25CC;
+}
+
+@font-face {
+  font-family: "Noto Sans Telugu";
+  src: url("./noto-indic/NotoSans-telugu.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Aradhana Indic";
+  src: url("./noto-indic/NotoSans-telugu.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range: U+0951-0952, U+0964-0965, U+0C00-0C7F, U+1CDA, U+1CF2, U+200C-200D, U+25CC;
+}
+
+@font-face {
+  font-family: "Noto Sans Kannada";
+  src: url("./noto-indic/NotoSans-kannada.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D,
+    U+20B9, U+25CC, U+A830-A835;
+}
+
+@font-face {
+  font-family: "Aradhana Indic";
+  src: url("./noto-indic/NotoSans-kannada.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0951-0952, U+0964-0965, U+0C80-0CF3, U+1CD0, U+1CD2-1CD3, U+1CDA, U+1CF2, U+1CF4, U+200C-200D,
+    U+20B9, U+25CC, U+A830-A835;
+}
+
+@font-face {
+  font-family: "Noto Sans Malayalam";
+  src: url("./noto-indic/NotoSans-malayalam.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0307, U+0323, U+0951-0952, U+0964-0965, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9,
+    U+25CC, U+A830-A832;
+}
+
+@font-face {
+  font-family: "Aradhana Indic";
+  src: url("./noto-indic/NotoSans-malayalam.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: block;
+  unicode-range:
+    U+0307, U+0323, U+0951-0952, U+0964-0965, U+0D00-0D7F, U+1CDA, U+1CF2, U+200C-200D, U+20B9,
+    U+25CC, U+A830-A832;
 }

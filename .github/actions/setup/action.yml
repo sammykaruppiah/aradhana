@@ -1,6 +1,6 @@
 # Shared setup for CI jobs: system libraries, Rust, Node and pnpm.
 name: Setup
-description: Install the toolchains and dependencies SimpleWorship needs.
+description: Install the toolchains and dependencies Aradhana needs.
 
 runs:
   using: composite

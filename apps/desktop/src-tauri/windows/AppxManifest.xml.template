@@ -51,7 +51,7 @@
       <Extensions>
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="simpleworship-schedule">
-            <uap:DisplayName>SimpleWorship Schedule</uap:DisplayName>
+            <uap:DisplayName>Aradhana Schedule</uap:DisplayName>
             <uap:SupportedFileTypes>
               <uap:FileType>.sws</uap:FileType>
             </uap:SupportedFileTypes>
@@ -59,7 +59,7 @@
         </uap:Extension>
         <uap:Extension Category="windows.fileTypeAssociation">
           <uap:FileTypeAssociation Name="simpleworship-pack">
-            <uap:DisplayName>SimpleWorship Theme Pack</uap:DisplayName>
+            <uap:DisplayName>Aradhana Theme Pack</uap:DisplayName>
             <uap:SupportedFileTypes>
               <uap:FileType>.swpack</uap:FileType>
             </uap:SupportedFileTypes>

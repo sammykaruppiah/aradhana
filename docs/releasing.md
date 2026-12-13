@@ -1,4 +1,4 @@
-# Releasing SimpleWorship
+# Releasing Aradhana
 
 Installers for macOS, Windows and Linux are built by GitHub Actions
 (`.github/workflows/release.yml`) when a version tag is pushed. They land on
@@ -9,8 +9,8 @@ offer the update.
 
 | Platform | Files | Notes |
 | -------- | ----- | ----- |
-| macOS 11+ | `SimpleWorship_<version>_universal.dmg` | One app for Apple Silicon and Intel Macs. |
-| Windows 10/11 | `SimpleWorship_<version>_x64-setup.exe`, `SimpleWorship_<version>_x64_en-US.msi` | The `.exe` installs for the current user (no admin needed); the `.msi` suits IT-managed computers. WebView2 is downloaded if missing. |
+| macOS 11+ | `Aradhana_<version>_universal.dmg` | One app for Apple Silicon and Intel Macs. |
+| Windows 10/11 | `Aradhana_<version>_x64-setup.exe`, `Aradhana_<version>_x64_en-US.msi` | The `.exe` installs for the current user (no admin needed); the `.msi` suits IT-managed computers. WebView2 is downloaded if missing. |
 | Linux | `.AppImage`, `.deb`, `.rpm` | The `.deb` and `.rpm` pull in the GStreamer plugins for video. |
 
 Each also gets a `.sig` file, and the release gets a `latest.json`: that

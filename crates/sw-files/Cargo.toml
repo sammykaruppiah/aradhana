@@ -1,6 +1,6 @@
 [package]
 name = "sw-files"
-description = "SimpleWorship's own file formats, starting with .sws schedules."
+description = "Aradhana's own file formats, starting with .sws schedules."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

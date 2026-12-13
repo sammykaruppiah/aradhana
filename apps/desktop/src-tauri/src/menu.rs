@@ -34,7 +34,7 @@ pub const OPEN_RECENT_PREFIX: &str = "open-recent:";
 const MAIN_WINDOW: &str = "main";
 
 /// Where the project lives: the guide, releases and the issue tracker.
-const PROJECT_URL: &str = "https://github.com/brvhprince/simpleworship";
+const PROJECT_URL: &str = "https://github.com/OWNER/aradhana";
 
 /// The "Open Recent" submenu, kept so it can be refilled when the list
 /// changes (and replaced when the menu is rebuilt in another language).
@@ -149,11 +149,7 @@ fn build(
 
     // A custom Quit item instead of the built-in one, so the UI can ask
     // about unsaved changes first.
-    let quit = item(
-        "quit",
-        label("menu.quit", "Quit SimpleWorship"),
-        "CmdOrCtrl+Q",
-    )?;
+    let quit = item("quit", label("menu.quit", "Quit Aradhana"), "CmdOrCtrl+Q")?;
 
     let file = SubmenuBuilder::new(app, label("menu.file", "File"))
         .item(&item(
@@ -227,7 +223,7 @@ fn build(
         .build()?;
 
     let help = SubmenuBuilder::new(app, label("menu.help", "Help"))
-        .item(&text("help-guide", "menu.guide", "SimpleWorship Guide")?)
+        .item(&text("help-guide", "menu.guide", "Aradhana Guide")?)
         .item(&text(
             "help-moving",
             "menu.moving",
@@ -252,22 +248,22 @@ fn build(
     #[cfg(not(target_os = "macos"))]
     let help = help
         .separator()
-        .item(&text("about", "menu.about", "About SimpleWorship")?);
+        .item(&text("about", "menu.about", "About Aradhana")?);
     let help = help.build()?;
 
     let menu = MenuBuilder::new(app);
     #[cfg(target_os = "macos")]
     let menu = menu.item(
-        // Labelled here (and translated), and About opens SimpleWorship's
+        // Labelled here (and translated), and About opens Aradhana's
         // own About dialog rather than the system's.
-        &SubmenuBuilder::new(app, "SimpleWorship")
-            .item(&text("about", "menu.about", "About SimpleWorship")?)
+        &SubmenuBuilder::new(app, "Aradhana")
+            .item(&text("about", "menu.about", "About Aradhana")?)
             .separator()
             .item(&settings)
             .separator()
             .services_with_text(label("menu.services", "Services"))
             .separator()
-            .hide_with_text(label("menu.hide", "Hide SimpleWorship"))
+            .hide_with_text(label("menu.hide", "Hide Aradhana"))
             .hide_others_with_text(label("menu.hideOthers", "Hide Others"))
             .show_all_with_text(label("menu.showAll", "Show All"))
             .separator()
@@ -335,7 +331,7 @@ fn forward_to_ui(app: &AppHandle, event: MenuEvent) {
     }
 }
 
-/// Opens the folder with SimpleWorship's log files, e.g. to send one with a
+/// Opens the folder with Aradhana's log files, e.g. to send one with a
 /// problem report.
 #[tauri::command]
 pub fn open_logs_folder(app: AppHandle) -> Result<(), String> {

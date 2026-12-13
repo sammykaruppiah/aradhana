@@ -45,7 +45,7 @@ pub struct NdiSettings {
     pub main: bool,
 }
 
-/// The NDI sources SimpleWorship can send.
+/// The NDI sources Aradhana can send.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "desktop.ts")]
@@ -74,8 +74,8 @@ impl NdiSource {
     /// The name receivers list, after the computer's name.
     fn ndi_name(self) -> &'static str {
         match self {
-            NdiSource::Stream => "SimpleWorship Stream",
-            NdiSource::Main => "SimpleWorship Main",
+            NdiSource::Stream => "Aradhana Stream",
+            NdiSource::Main => "Aradhana Main",
         }
     }
 

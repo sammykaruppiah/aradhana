@@ -17,7 +17,7 @@
 //! whole library from coming across.
 //!
 //! [`lyrics::tag_sections`] turns heading lines such as "Verse 1" into
-//! SimpleWorship's `[Verse 1]` tags, and [`duplicates`] spots songs that
+//! Aradhana's `[Verse 1]` tags, and [`duplicates`] spots songs that
 //! are already in the library.
 
 pub mod duplicates;
@@ -45,7 +45,7 @@ pub struct ImportedSong {
     pub copyright: String,
     /// CCLI song number, if known.
     pub ccli_number: String,
-    /// Lyrics with `[Section]` tags, as SimpleWorship stores them.
+    /// Lyrics with `[Section]` tags, as Aradhana stores them.
     pub lyrics: String,
     /// Section order, e.g. "V1 C V2 C", if the source had one.
     pub arrangement: String,

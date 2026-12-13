@@ -1,6 +1,6 @@
 /**
  * Opening the "Import from Other Software" dialog: from the File menu, the
- * Songs tab, or the first-launch offer when SimpleWorship finds another
+ * Songs tab, or the first-launch offer when Aradhana finds another
  * program's library on this computer.
  */
 

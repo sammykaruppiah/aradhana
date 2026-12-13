@@ -91,7 +91,7 @@ jobs:
           config="$GITHUB_WORKSPACE/windows-signing.conf.json"
           if [ -n "$CLIENT_ID" ]; then
             cargo install trusted-signing-cli --locked
-            command="trusted-signing-cli -e $ENDPOINT -a $ACCOUNT -c $PROFILE -d SimpleWorship %1"
+            command="trusted-signing-cli -e $ENDPOINT -a $ACCOUNT -c $PROFILE -d Aradhana %1"
             printf '{"bundle":{"windows":{"signCommand":"%s"}}}' "$command" > "$config"
             echo "Signing the Windows installers."
           else
@@ -124,7 +124,7 @@ jobs:
         with:
           projectPath: apps/desktop
           tagName: ${{ github.ref_name }}
-          releaseName: SimpleWorship ${{ github.ref_name }}
+          releaseName: Aradhana ${{ github.ref_name }}
           releaseBody: ${{ steps.notes.outputs.body }}
           releaseDraft: true
           prerelease: false
@@ -148,9 +148,9 @@ jobs:
         env:
           RELEASE_REF_NAME: ${{ github.ref_name }}
         run: |
-          $identity = if ("${{ secrets.MS_STORE_IDENTITY_NAME }}") { "${{ secrets.MS_STORE_IDENTITY_NAME }}" } else { "SimpleWorship" }
-          $publisher = if ("${{ secrets.MS_STORE_PUBLISHER_ID }}") { "${{ secrets.MS_STORE_PUBLISHER_ID }}" } else { "CN=SimpleWorship" }
-          $pubName = if ("${{ secrets.MS_STORE_PUBLISHER_NAME }}") { "${{ secrets.MS_STORE_PUBLISHER_NAME }}" } else { "SimpleWorship" }
+          $identity = if ("${{ secrets.MS_STORE_IDENTITY_NAME }}") { "${{ secrets.MS_STORE_IDENTITY_NAME }}" } else { "Aradhana" }
+          $publisher = if ("${{ secrets.MS_STORE_PUBLISHER_ID }}") { "${{ secrets.MS_STORE_PUBLISHER_ID }}" } else { "CN=Aradhana" }
+          $pubName = if ("${{ secrets.MS_STORE_PUBLISHER_NAME }}") { "${{ secrets.MS_STORE_PUBLISHER_NAME }}" } else { "Aradhana" }
           $version = $env:RELEASE_REF_NAME -replace '^v', ''
 
           .\scripts\package-msix.ps1 `

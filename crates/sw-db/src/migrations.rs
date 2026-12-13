@@ -12,7 +12,7 @@ use rusqlite_migration::{M, Migrations, SchemaVersion};
 use crate::DbError;
 
 /// Brings the schema of `conn` up to the latest version. A library a newer
-/// SimpleWorship has upgraded past what this one knows is
+/// Aradhana has upgraded past what this one knows is
 /// [`DbError::NewerLibrary`], and is left exactly as it is.
 pub fn run(conn: &mut Connection) -> Result<(), DbError> {
     migrations().to_latest(conn).map_err(|error| match error {
@@ -23,7 +23,7 @@ pub fn run(conn: &mut Connection) -> Result<(), DbError> {
     })
 }
 
-/// Fails with [`DbError::NewerLibrary`] if a newer SimpleWorship has
+/// Fails with [`DbError::NewerLibrary`] if a newer Aradhana has
 /// upgraded `conn` past what this one knows. Only reads, so it is checked
 /// before anything else touches the file.
 pub fn check_known(conn: &Connection) -> Result<(), DbError> {
@@ -84,7 +84,7 @@ mod tests {
     fn a_library_from_a_newer_version_is_refused_and_left_alone() {
         let mut conn = Connection::open_in_memory().unwrap();
         run(&mut conn).unwrap();
-        // As if a newer SimpleWorship had added a migration.
+        // As if a newer Aradhana had added a migration.
         conn.pragma_update(None, "user_version", 999).unwrap();
         assert!(matches!(run(&mut conn), Err(DbError::NewerLibrary)));
         let version: i64 = conn

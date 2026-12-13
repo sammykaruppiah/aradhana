@@ -9,9 +9,9 @@ pub enum DbError {
     #[error("database error: {0}")]
     Sqlite(#[from] rusqlite::Error),
 
-    /// The library was last used by a newer SimpleWorship, whose changes
+    /// The library was last used by a newer Aradhana, whose changes
     /// to it this version does not know: it must not be touched.
-    #[error("the library was last used by a newer version of SimpleWorship")]
+    #[error("the library was last used by a newer version of Aradhana")]
     NewerLibrary,
 
     /// The schema could not be created or upgraded.

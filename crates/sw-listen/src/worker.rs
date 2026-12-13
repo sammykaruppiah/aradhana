@@ -4,7 +4,7 @@
 //! Whisper (whisper.cpp) is C++: if it runs out of stack, fails one of its
 //! own checks (`GGML_ASSERT`) or reads memory it should not, the process
 //! ends there and then, and nothing in Rust can catch it. During a service
-//! that must never close SimpleWorship. So Whisper runs in a second copy of
+//! that must never close Aradhana. So Whisper runs in a second copy of
 //! the app's own executable, started with [`HELPER_FLAG`] (see the desktop
 //! app's `main.rs`), and the two talk over the helper's standard input and
 //! output:
@@ -609,7 +609,7 @@ mod tests {
 
     /// Runs a real helper: the app's executable with a downloaded model and
     /// a 16 kHz, 16-bit mono WAV recording. Run with
-    /// `SW_HELPER_PROGRAM=target/debug/SimpleWorship SW_HELPER_MODEL=…/ggml-small.en.bin
+    /// `SW_HELPER_PROGRAM=target/debug/Aradhana SW_HELPER_MODEL=…/ggml-small.en.bin
     /// SW_HELPER_WAV=sermon.wav cargo test -p sw-listen -- --ignored`.
     #[test]
     #[ignore = "needs the built app, a speech model and a recording"]

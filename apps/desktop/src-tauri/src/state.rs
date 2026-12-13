@@ -45,7 +45,7 @@ pub struct MediaFolders {
 
 impl AppState {
     /// Opens the library in the platform's app data directory, e.g.
-    /// `~/Library/Application Support/org.simpleworship.app` on macOS.
+    /// `~/Library/Application Support/org.aradhana.app` on macOS.
     pub fn load(app: &AppHandle) -> Result<Self, Box<dyn std::error::Error>> {
         let data_dir = app.path().app_data_dir()?;
         std::fs::create_dir_all(&data_dir)?;

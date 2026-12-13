@@ -1,12 +1,12 @@
 # Moving from EasyWorship
 
-SimpleWorship imports your EasyWorship 6 or 7 **songs** and **Bibles**.
+Aradhana imports your EasyWorship 6 or 7 **songs** and **Bibles**.
 EasyWorship's own files are only read, never changed, so you can keep using
-EasyWorship while you try SimpleWorship.
+EasyWorship while you try Aradhana.
 
 ## On the same Windows computer
 
-Start SimpleWorship. The first time it runs, it looks for EasyWorship and
+Start Aradhana. The first time it runs, it looks for EasyWorship and
 offers to bring your library across. Choose **Review and Import**, check the
 list, and press **Import**.
 
@@ -26,9 +26,9 @@ EasyWorship was installed elsewhere or uses another profile name.
 
 `ProgramData` is hidden: type the path into File Explorer's address bar.
 
-Put both folders anywhere on the new computer, then in SimpleWorship choose
+Put both folders anywhere on the new computer, then in Aradhana choose
 **File › Import from Other Software… › Choose Folder…** and pick the folder
-that contains them. SimpleWorship finds the song library and the Bibles
+that contains them. Aradhana finds the song library and the Bibles
 inside, wherever they are.
 
 ## What comes across

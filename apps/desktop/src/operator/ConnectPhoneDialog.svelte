@@ -2,7 +2,7 @@
   @component
   Connect a Phone: a QR code to scan with the phone's camera (or the address
   and 6-digit code to type). The code works once, for five minutes. When the
-  phone asks to connect, SimpleWorship asks which role to give it.
+  phone asks to connect, Aradhana asks which role to give it.
 -->
 <script lang="ts">
   import type { PairingCode } from "@simpleworship/protocol";

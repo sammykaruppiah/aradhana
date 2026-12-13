@@ -1,5 +1,5 @@
 //! Requests to the internet over HTTPS: downloads of speech models and
-//! Bibles. (Other SimpleWorship computers on the church network are
+//! Bibles. (Other Aradhana computers on the church network are
 //! reached with `plain_http` instead.)
 
 use std::time::Duration;
@@ -11,7 +11,7 @@ const CONNECT_TIMEOUT: Duration = Duration::from_secs(15);
 /// waiting for ever.
 const READ_TIMEOUT: Duration = Duration::from_secs(30);
 
-/// An HTTPS client that says it is SimpleWorship, and gives up on a server
+/// An HTTPS client that says it is Aradhana, and gives up on a server
 /// that does not answer or stops sending.
 pub fn client() -> Result<reqwest::Client, reqwest::Error> {
     // The HTTPS library leaves the choice of encryption code to the app
@@ -20,7 +20,7 @@ pub fn client() -> Result<reqwest::Client, reqwest::Error> {
         let _ = rustls::crypto::ring::default_provider().install_default();
     }
     reqwest::Client::builder()
-        .user_agent(concat!("SimpleWorship/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!("Aradhana/", env!("CARGO_PKG_VERSION")))
         .connect_timeout(CONNECT_TIMEOUT)
         .read_timeout(READ_TIMEOUT)
         .build()

@@ -74,7 +74,7 @@ pub struct PaneState {
 }
 
 /// This computer's own operator window. Phones and other computers that
-/// control SimpleWorship are operators too, each with their own preview
+/// control Aradhana are operators too, each with their own preview
 /// pane, identified by their device id (see [`Engine::dispatch_as`]).
 pub const LOCAL_OPERATOR: Id = Id::nil();
 

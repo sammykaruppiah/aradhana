@@ -1,5 +1,5 @@
 /**
- * The phone's connection to SimpleWorship.
+ * The phone's connection to Aradhana.
  *
  * 1. **Pairing** (once): the phone sends the 6-digit code from the
  *    operator's screen and its name, waits while the operator allows it,
@@ -27,7 +27,7 @@ import type {
   StageState,
 } from "@simpleworship/protocol";
 
-/** Remembered on this phone, per SimpleWorship computer. */
+/** Remembered on this phone, per Aradhana computer. */
 const TOKEN_KEY = `simpleworship.remote.${location.host}`;
 
 /** Waits between reconnection attempts, growing to this. */
@@ -104,7 +104,7 @@ class Remote {
       this.connect();
       return true;
     } catch {
-      this.showError("SimpleWorship could not be reached. Is this phone on the church Wi-Fi?");
+      this.showError("Aradhana could not be reached. Is this phone on the church Wi-Fi?");
       this.status = "pairing";
       return false;
     }
@@ -121,7 +121,7 @@ class Remote {
 
   // ── The connection ─────────────────────────────────────────────────────
 
-  /** Connects (or reconnects) to SimpleWorship. */
+  /** Connects (or reconnects) to Aradhana. */
   connect(): void {
     const token = this.token;
     if (!token) {
@@ -188,7 +188,7 @@ class Remote {
   #send(message: Record<string, unknown>): Promise<unknown> {
     const socket = this.#socket;
     if (!socket || socket.readyState !== WebSocket.OPEN) {
-      return Promise.reject(new Error("Not connected to SimpleWorship."));
+      return Promise.reject(new Error("Not connected to Aradhana."));
     }
     const id = this.#nextId++;
     return new Promise((resolve, reject) => {

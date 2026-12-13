@@ -1,4 +1,4 @@
-//! A small HTTP/1.1 client for talking to another SimpleWorship computer's
+//! A small HTTP/1.1 client for talking to another Aradhana computer's
 //! server (`sw-server`) on the local network: plain HTTP only, one request
 //! per connection.
 //!

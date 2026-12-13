@@ -1,8 +1,8 @@
 /**
- * The stream page's connection to SimpleWorship: watch only. It is sent the
+ * The stream page's connection to Aradhana: watch only. It is sent the
  * whole state when it connects, then every change to the output.
  *
- * It never gives up: if SimpleWorship restarts, the network drops or the
+ * It never gives up: if Aradhana restarts, the network drops or the
  * browser source is turned off and on again, the page carries on by
  * itself, so nobody has to touch OBS during a service.
  */

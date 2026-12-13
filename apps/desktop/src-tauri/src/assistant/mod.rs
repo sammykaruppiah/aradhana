@@ -41,7 +41,7 @@ const SETTINGS_KEY: &str = "assistant";
 /// Settings key (followed by the service) for the models chosen for it.
 const MODELS_KEY: &str = "assistant-models-";
 /// Where keys are kept in the keychain (one account per service).
-const KEYCHAIN_SERVICE: &str = "SimpleWorship";
+const KEYCHAIN_SERVICE: &str = "Aradhana";
 
 /// The AI service.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
@@ -149,7 +149,7 @@ pub struct VerseIdea {
     pub why: String,
 }
 
-/// Lyrics set out for SimpleWorship, and any song details found in them.
+/// Lyrics set out for Aradhana, and any song details found in them.
 #[derive(Clone, Debug, Serialize, Deserialize, TS)]
 #[serde(rename_all = "camelCase")]
 #[ts(export, export_to = "desktop.ts")]
@@ -451,7 +451,7 @@ pub async fn assistant_tidy_lyrics(app: AppHandle, text: String) -> AppResult<Ti
     ask(
         &app,
         Task {
-            system: "You prepare song lyrics for SimpleWorship, a church projection program. \
+            system: "You prepare song lyrics for Aradhana, a church projection program. \
                      Set out the pasted text as sections, each starting with a tag on its own \
                      line: [Verse 1], [Verse 2]…, [Pre-Chorus], [Chorus], [Bridge], [Tag], \
                      [Intro] or [Ending]. Write each section once, even if it is sung many \

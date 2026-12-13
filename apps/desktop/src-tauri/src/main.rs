@@ -1,4 +1,4 @@
-//! SimpleWorship desktop entry point. All the setup lives in the library
+//! Aradhana desktop entry point. All the setup lives in the library
 //! crate (`lib.rs`) so it can be shared with Tauri's mobile targets.
 //!
 //! The same executable also runs Listen's speech to text helper, when

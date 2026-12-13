@@ -1,9 +1,9 @@
 //! Opening files from outside the app: double-clicking a `.sws` schedule or
-//! a `.swpack` theme pack, or dropping one on SimpleWorship's icon.
+//! a `.swpack` theme pack, or dropping one on Aradhana's icon.
 //!
 //! - **macOS** tells the running app with an "opened" event.
 //! - **Windows and Linux** start the program with the file's path as an
-//!   argument. If SimpleWorship is already running, the single-instance
+//!   argument. If Aradhana is already running, the single-instance
 //!   plugin hands that argument to the running copy instead of starting a
 //!   second one (two copies would share one library).
 //!
@@ -20,7 +20,7 @@ use tauri::{AppHandle, Emitter, Manager, State};
 /// Keep in sync with `OPEN_FILE_EVENT` in `apps/desktop/src/lib/schedule-file.svelte.ts`.
 pub const OPEN_FILE_EVENT: &str = "app://open-file";
 
-/// The file types SimpleWorship opens: schedules and theme packs.
+/// The file types Aradhana opens: schedules and theme packs.
 const OPENABLE: &[&str] = &["sws", "swpack"];
 
 /// Label of the operator window.
@@ -79,7 +79,7 @@ pub fn show_main_window(app: &AppHandle) {
 }
 
 /// Called by the operator window once it can open files: returns the file
-/// SimpleWorship was started with, if any.
+/// Aradhana was started with, if any.
 #[tauri::command]
 pub fn launch_ready(pending: State<'_, PendingOpen>) -> Option<String> {
     let mut guard = pending
@@ -96,16 +96,16 @@ mod tests {
 
     #[test]
     fn finds_a_schedule_or_pack_among_the_arguments() {
-        let args = ["SimpleWorship.exe", "--flag", r"C:\Services\Sunday.SWS"];
+        let args = ["Aradhana.exe", "--flag", r"C:\Services\Sunday.SWS"];
         assert_eq!(
             file_in_args(&args),
             Some(PathBuf::from(r"C:\Services\Sunday.SWS"))
         );
         assert_eq!(
-            file_in_args(&["SimpleWorship", "Grace Chapel.swpack"]),
+            file_in_args(&["Aradhana", "Grace Chapel.swpack"]),
             Some(PathBuf::from("Grace Chapel.swpack"))
         );
-        assert_eq!(file_in_args(&["SimpleWorship", "notes.txt"]), None);
+        assert_eq!(file_in_args(&["Aradhana", "notes.txt"]), None);
         assert_eq!(
             file_in_args(&["Sunday.sws"]),
             None,

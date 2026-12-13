@@ -1,6 +1,6 @@
 [package]
 name = "sw-server"
-description = "SimpleWorship's local network server: the phone remote and stage displays on other devices"
+description = "Aradhana's local network server: the phone remote and stage displays on other devices"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

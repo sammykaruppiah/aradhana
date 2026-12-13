@@ -9,7 +9,7 @@
 //!   `words`, the lyrics as RTF (see [`crate::rtf`]). Section names such as
 //!   "Verse 1" are ordinary lines; an empty paragraph starts a new slide.
 //!
-//! The databases are opened read-only and "immutable", so SimpleWorship
+//! The databases are opened read-only and "immutable", so Aradhana
 //! can never change an EasyWorship library, even while EasyWorship is
 //! running. Their text columns use a collation only EasyWorship defines
 //! (`UTF8_U_CI`), so the queries here never sort or compare on them.

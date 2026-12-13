@@ -47,7 +47,7 @@
 
   const songCount = $derived(chosenSongs.size);
   const bibleCount = $derived(bibles.filter((bible) => bible.chosen).length);
-  /** Media that can be copied: found, a format SimpleWorship shows, and new. */
+  /** Media that can be copied: found, a format Aradhana shows, and new. */
   const importable = $derived(media.filter((item) => item.path && item.kind && !item.duplicate));
   const missing = $derived(media.filter((item) => !item.path));
   const unsupported = $derived(media.filter((item) => item.path && !item.kind));

@@ -1,19 +1,29 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-  <!-- SimpleWorship app icon: a projected slide with lyric lines and a warm light. -->
+  <!-- Aradhana: a lit diya (oil lamp) before a screen of light. -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#3b5bdb"/>
-      <stop offset="1" stop-color="#1c2a6b"/>
+      <stop offset="0" stop-color="#2b2f7a"/>
+      <stop offset="1" stop-color="#151741"/>
     </linearGradient>
-    <radialGradient id="glow" cx="0.5" cy="0.32" r="0.5">
-      <stop offset="0" stop-color="#ffe8a3" stop-opacity="0.9"/>
-      <stop offset="1" stop-color="#ffe8a3" stop-opacity="0"/>
+    <radialGradient id="glow" cx="0.5" cy="0.42" r="0.5">
+      <stop offset="0" stop-color="#ffd27a" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffd27a" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff4c2"/>
+      <stop offset="0.55" stop-color="#ffc145"/>
+      <stop offset="1" stop-color="#f07a1a"/>
+    </linearGradient>
+    <linearGradient id="lamp" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9a04a"/>
+      <stop offset="1" stop-color="#b8611f"/>
+    </linearGradient>
   </defs>
-  <rect x="32" y="32" width="960" height="960" rx="220" fill="url(#bg)"/>
-  <circle cx="512" cy="330" r="300" fill="url(#glow)"/>
-  <rect x="192" y="300" width="640" height="400" rx="48" fill="#ffffff" fill-opacity="0.12" stroke="#ffffff" stroke-width="28"/>
-  <rect x="292" y="410" width="440" height="40" rx="20" fill="#ffffff"/>
-  <rect x="342" y="490" width="340" height="40" rx="20" fill="#ffffff"/>
-  <rect x="392" y="570" width="240" height="40" rx="20" fill="#ffffff" fill-opacity="0.7"/>
+  <rect width="1024" height="1024" rx="224" fill="url(#bg)"/>
+  <rect x="212" y="200" width="600" height="380" rx="36" fill="#ffffff" fill-opacity="0.10" stroke="#ffffff" stroke-opacity="0.35" stroke-width="14"/>
+  <circle cx="512" cy="470" r="330" fill="url(#glow)"/>
+  <path d="M512 270 C560 360 600 420 600 492 C600 548 560 592 512 592 C464 592 424 548 424 492 C424 420 464 360 512 270 Z" fill="url(#flame)"/>
+  <path d="M512 400 C532 440 548 470 548 506 C548 534 532 556 512 556 C492 556 476 534 476 506 C476 470 492 440 512 400 Z" fill="#fffbe6"/>
+  <path d="M232 640 C300 640 400 616 512 616 C624 616 724 640 792 640 C772 760 660 832 512 832 C364 832 252 760 232 640 Z" fill="url(#lamp)"/>
+  <path d="M232 640 C300 640 400 616 512 616 C624 616 724 640 792 640 C760 672 640 690 512 690 C384 690 264 672 232 640 Z" fill="#7a3a12" fill-opacity="0.45"/>
 </svg>

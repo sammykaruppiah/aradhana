@@ -1,5 +1,5 @@
 //! The messages a remote and the server exchange over the WebSocket, as
-//! JSON. The remote app is served by the same SimpleWorship, so both sides
+//! JSON. The remote app is served by the same Aradhana, so both sides
 //! always speak the same version.
 
 use serde::{Deserialize, Serialize};

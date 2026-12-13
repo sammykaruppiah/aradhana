@@ -305,7 +305,7 @@ export type BibleInfo = {
    */
   verseCount: number;
   /**
-   * Whether it ships with SimpleWorship (and is re-added if deleted on a
+   * Whether it ships with Aradhana (and is re-added if deleted on a
    * fresh install).
    */
   bundled: boolean;
@@ -2671,7 +2671,7 @@ export type ThemeRecord = {
    */
   theme: Theme;
   /**
-   * One of the starter themes that ship with SimpleWorship.
+   * One of the starter themes that ship with Aradhana.
    */
   builtin: boolean;
 };
@@ -2742,6 +2742,11 @@ export type TranslationText = {
    * Its copyright notice.
    */
   copyright: string;
+  /**
+   * Its language (`"en"`, `"hi"`, `"tam"`, …), so the passage is named in
+   * it: "यूहन्ना 3:16" for a Hindi Bible. Empty in older schedule files.
+   */
+  language: string;
   /**
    * The verses, in order.
    */

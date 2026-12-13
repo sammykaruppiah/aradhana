@@ -530,6 +530,7 @@ mod tests {
             bible_id: Id::new(),
             abbreviation: "KJV".into(),
             copyright: "Public Domain".into(),
+            language: "en".into(),
             verses: vec![crate::scripture::Verse {
                 book: sw_bible::BookId(19),
                 chapter: 23,

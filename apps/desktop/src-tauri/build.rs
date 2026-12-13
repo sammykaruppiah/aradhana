@@ -24,7 +24,7 @@ fn ensure_remote_dist() {
     fs::create_dir_all(dist).expect("create the remote's dist folder");
     fs::write(
         dist.join("index.html"),
-        "<!doctype html><meta charset=\"utf-8\"><title>SimpleWorship</title>\
+        "<!doctype html><meta charset=\"utf-8\"><title>Aradhana</title>\
          <p>The phone remote was not built. Run \
          <code>pnpm --filter @simpleworship/remote build</code>.</p>\n",
     )

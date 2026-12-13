@@ -17,7 +17,7 @@ import { onMenuClick } from "./menu.ts";
 import { prompts } from "./prompts.svelte.ts";
 
 /** The file type in open and save dialogs. */
-export const PACK_FILTERS = [{ name: "SimpleWorship Theme Pack", extensions: ["swpack"] }];
+export const PACK_FILTERS = [{ name: "Aradhana Theme Pack", extensions: ["swpack"] }];
 
 /** What the export dialog starts with ticked. */
 export interface PackChoice {

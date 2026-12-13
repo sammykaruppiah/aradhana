@@ -1,5 +1,5 @@
 //! EasyWorship's media library: the pictures, videos and sound files it
-//! shows, so they can be copied into SimpleWorship's media library.
+//! shows, so they can be copied into Aradhana's media library.
 //!
 //! The list is in `Media.db`, table `media`, next to the songs. The files
 //! themselves are in the profile's `Resources` folder:

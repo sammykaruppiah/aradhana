@@ -243,7 +243,7 @@ export type FoundHost = {
    */
   address: string;
   /**
-   * Its SimpleWorship version.
+   * Its Aradhana version.
    */
   version: string;
   /**
@@ -556,7 +556,7 @@ export type NdiSettings = {
 };
 
 /**
- * The NDI sources SimpleWorship can send.
+ * The NDI sources Aradhana can send.
  */
 export type NdiSource = "stream" | "main";
 
@@ -752,7 +752,7 @@ export type PreviewMedia = {
    */
   path: string | null;
   /**
-   * What it is, or `None` for a format SimpleWorship cannot show (e.g. WMV).
+   * What it is, or `None` for a format Aradhana cannot show (e.g. WMV).
    */
   kind: MediaKind | null;
   /**
@@ -972,7 +972,7 @@ export type TakeOverResult = {
 };
 
 /**
- * Lyrics set out for SimpleWorship, and any song details found in them.
+ * Lyrics set out for Aradhana, and any song details found in them.
  */
 export type TidiedSong = {
   /**

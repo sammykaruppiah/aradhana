@@ -1,4 +1,4 @@
-//! Turning lyrics from other programs into SimpleWorship's tagged form.
+//! Turning lyrics from other programs into Aradhana's tagged form.
 //!
 //! Most programs write section names as ordinary lines:
 //!
@@ -79,7 +79,7 @@ pub fn section_name_for_code(code: &str) -> String {
 }
 
 /// Converts an OpenLyrics / OpenLP verse order ("v1 c1 v2 c1") into a
-/// SimpleWorship arrangement ("V1 C1 V2 C1"), using section shortcuts.
+/// Aradhana arrangement ("V1 C1 V2 C1"), using section shortcuts.
 pub fn arrangement_from_codes(order: &str) -> String {
     order
         .split_whitespace()

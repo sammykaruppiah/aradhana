@@ -1,6 +1,6 @@
 //! # sw-db
 //!
-//! Persistent storage for the SimpleWorship library, backed by a single
+//! Persistent storage for the Aradhana library, backed by a single
 //! SQLite file.
 //!
 //! ```no_run

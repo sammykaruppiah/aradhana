@@ -1,7 +1,7 @@
 /**
  * @module @simpleworship/ui
  *
- * Shared building blocks for SimpleWorship apps. Import the design tokens
+ * Shared building blocks for Aradhana apps. Import the design tokens
  * once per app with `import "@simpleworship/ui/tokens.css";`.
  */
 

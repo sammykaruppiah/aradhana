@@ -67,7 +67,7 @@ impl<'db> Bibles<'db> {
     /// Stores an imported Bible and returns it. Everything happens in one
     /// transaction: if anything fails, nothing is stored.
     ///
-    /// `bundled_key` marks a Bible that ships with SimpleWorship.
+    /// `bundled_key` marks a Bible that ships with Aradhana.
     pub fn import(
         &self,
         bible: &BibleData,
@@ -191,8 +191,14 @@ impl<'db> Bibles<'db> {
         Ok(changed > 0)
     }
 
-    /// Which books and chapters a Bible has, in canonical order.
+    /// Which books and chapters a Bible has, in canonical order, with the
+    /// books named in the Bible's language where Aradhana knows it
+    /// ("यूहन्ना" in a Hindi Bible), otherwise in English.
     pub fn outline(&self, id: Id) -> Result<Vec<BookOutline>, DbError> {
+        let language = self
+            .get(id)?
+            .map(|bible| bible.language)
+            .unwrap_or_default();
         let mut statement = self.conn.prepare_cached(
             "SELECT v.book, v.chapter, MAX(v.verse)
              FROM verses v JOIN bibles b ON b.seq = v.bible_seq
@@ -214,7 +220,7 @@ impl<'db> Bibles<'db> {
             if outline.last().is_none_or(|last| last.book != book) {
                 outline.push(BookOutline {
                     book,
-                    name: book.name(),
+                    name: book.name_in(&language),
                     chapters: Vec::new(),
                 });
             }
@@ -441,6 +447,17 @@ mod tests {
         assert_eq!(outline[1].book, BookId(43));
         // John 1 and 2 are not in the sample, so they count zero verses.
         assert_eq!(outline[1].chapters, [0, 0, 17, 1]);
+    }
+
+    #[test]
+    fn outlines_a_bible_of_india_in_its_own_language() {
+        let db = Database::open_in_memory().unwrap();
+        let mut hindi = sample();
+        hindi.language = "hi".into();
+        let id = db.bibles().import(&hindi, None).unwrap().id;
+        let outline = db.bibles().outline(id).unwrap();
+        assert_eq!(outline[0].name, "उत्पत्ति");
+        assert_eq!(outline[1].name, "यूहन्ना");
     }
 
     #[test]

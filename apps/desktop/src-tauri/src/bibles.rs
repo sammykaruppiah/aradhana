@@ -30,6 +30,8 @@ struct Bundled {
     file: &'static str,
     name: &'static str,
     abbreviation: &'static str,
+    /// Its language, so its book names show in that language.
+    language: &'static str,
     /// The copyright line to show with its verses, when its licence asks
     /// for one the file does not carry.
     copyright: Option<&'static str>,
@@ -45,6 +47,7 @@ const BUNDLED: &[Bundled] = &[
         file: "bibles/eng-kjv2006_usfm.zip",
         name: "King James Version",
         abbreviation: "KJV",
+        language: "en",
         copyright: None,
         source: "ebible:eng-kjv2006",
     },
@@ -53,6 +56,7 @@ const BUNDLED: &[Bundled] = &[
         file: "bibles/engwebp_usfm.zip",
         name: "World English Bible",
         abbreviation: "WEB",
+        language: "en",
         copyright: None,
         source: "ebible:engwebp",
     },
@@ -62,6 +66,7 @@ const BUNDLED: &[Bundled] = &[
         file: "bibles/twiasante_usfm.zip",
         name: "Biblica® Open Asante Twi Contemporary Bible",
         abbreviation: "ASANTE",
+        language: "tw",
         copyright: Some(
             "Biblica® Open Asante Twi Contemporary Bible™ © 1996, 2020 Biblica, Inc. CC BY-SA 4.0",
         ),
@@ -72,8 +77,121 @@ const BUNDLED: &[Bundled] = &[
         file: "bibles/fraLSG_usfm.zip",
         name: "Louis Segond 1910",
         abbreviation: "LSG",
+        language: "fr",
         copyright: None,
         source: "ebible:fraLSG",
+    },
+    // The Bibles of India, CC BY-SA 4.0: shared unchanged, under their own
+    // names, with their copyright lines.
+    Bundled {
+        key: "hin2017",
+        file: "bibles/hin2017_usfm.zip",
+        name: "इंडियन रिवाइज्ड वर्जन (IRV) हिंदी - 2019",
+        abbreviation: "HIN-IRV",
+        language: "hi",
+        copyright: Some("Copyright © 2017, 2018, 2019 Bridge Connectivity Solutions. CC BY-SA 4.0"),
+        source: "ebible:hin2017",
+    },
+    Bundled {
+        key: "mar",
+        file: "bibles/mar_usfm.zip",
+        name: "इंडियन रीवाइज्ड वर्जन (IRV) - मराठी",
+        abbreviation: "MAR-IRV",
+        language: "mr",
+        copyright: Some("Copyright © 2017, 2019 Bridge Connectivity Solutions. CC BY-SA 4.0"),
+        source: "ebible:mar",
+    },
+    Bundled {
+        key: "benirv",
+        file: "bibles/benirv_usfm.zip",
+        name: "ইন্ডিয়ান রিভাইজড ভার্সন (IRV) - বেঙ্গলী",
+        abbreviation: "BEN-IRV",
+        language: "bn",
+        copyright: Some(
+            "Copyright © 2018, 2019 Bridge Connectivity Solutions Pvt. Ltd.. CC BY-SA 4.0",
+        ),
+        source: "ebible:benirv",
+    },
+    Bundled {
+        key: "asmfb",
+        file: "bibles/asmfb_usfm.zip",
+        name: "ইণ্ডিয়ান ৰিভাইচ ভাৰচন (IRV) আচামিচ - 2019",
+        abbreviation: "ASM-IRV",
+        language: "as",
+        copyright: Some("Copyright © 2017, 2018 Bridge Connectivity Solutions. CC BY-SA 4.0"),
+        source: "ebible:asmfb",
+    },
+    Bundled {
+        key: "guj2017",
+        file: "bibles/guj2017_usfm.zip",
+        name: "ઇન્ડિયન રીવાઇઝ્ડ વર્ઝન ગુજરાતી - 2019",
+        abbreviation: "GUJ-IRV",
+        language: "gu",
+        copyright: Some("Copyright © 2019 Bridge Connectivity Solutions. CC BY-SA 4.0"),
+        source: "ebible:guj2017",
+    },
+    Bundled {
+        key: "pan",
+        file: "bibles/pan_usfm.zip",
+        name: "ਇੰਡਿਅਨ ਰਿਵਾਇਜ਼ਡ ਵਰਜ਼ਨ (IRV) - ਪੰਜਾਬੀ",
+        abbreviation: "PAN-IRV",
+        language: "pa",
+        copyright: Some("Copyright © 2017, 2019 Bridge Connectivity Solutions. CC BY-SA 4.0"),
+        source: "ebible:pan",
+    },
+    Bundled {
+        key: "ory",
+        file: "bibles/ory_usfm.zip",
+        name: "ଇଣ୍ଡିୟାନ ରିୱାଇସ୍ଡ୍ ୱରସନ୍ ଓଡିଆ",
+        abbreviation: "ORY-IRV",
+        language: "or",
+        copyright: Some("Copyright © 2017, 2019, 2021 Bridge Connectivity Solutions. CC BY-SA 4.0"),
+        source: "ebible:ory",
+    },
+    Bundled {
+        key: "tam2017",
+        file: "bibles/tam2017_usfm.zip",
+        name: "இண்டியன் ரிவைஸ்டு வெர்ஸன் (IRV) - தமிழ்",
+        abbreviation: "TAM-IRV",
+        language: "ta",
+        copyright: Some("Copyright © 2017, 2019 Bridge Connectivity Solutions. CC BY-SA 4.0"),
+        source: "ebible:tam2017",
+    },
+    Bundled {
+        key: "tel2017",
+        file: "bibles/tel2017_usfm.zip",
+        name: "ఇండియన్ రివైజ్డ్ వెర్షన్ (IRV) - తెలుగు -2019",
+        abbreviation: "TEL-IRV",
+        language: "te",
+        copyright: Some("Copyright © 2017, 2019 Bridge Connectivity Solutions. CC BY-SA 4.0"),
+        source: "ebible:tel2017",
+    },
+    Bundled {
+        key: "kanirv",
+        file: "bibles/kanirv_usfm.zip",
+        name: "ಇಂಡಿಯನ್ ರಿವೈಜ್ಡ್ ವರ್ಸನ್ (IRV) - ಕನ್ನಡ - 2019",
+        abbreviation: "KAN-IRV",
+        language: "kn",
+        copyright: Some("Copyright © 2017, 2019 Bridge Connectivity Solutions. CC BY-SA 4.0"),
+        source: "ebible:kanirv",
+    },
+    Bundled {
+        key: "mal",
+        file: "bibles/mal_usfm.zip",
+        name: "ഇന്ത്യൻ റിവൈസ്ഡ് വേർഷൻ (IRV) - മലയാളം",
+        abbreviation: "MAL-IRV",
+        language: "ml",
+        copyright: Some("Copyright © 2017, 2019 Bridge Communication Systems. CC BY-SA 4.0"),
+        source: "ebible:mal",
+    },
+    Bundled {
+        key: "mal2015",
+        file: "bibles/mal2015_usfm.zip",
+        name: "മലയാളം സത്യവേദപുസ്തകം 1910 - പരിഷ്കരിച്ച പതിപ്പ്, സമകാലിക ലിപിയിൽ",
+        abbreviation: "MAL-1910",
+        language: "ml",
+        copyright: Some("Copyright © 2015 The Free Bible Foundation. CC BY-SA 4.0"),
+        source: "ebible:mal2015",
     },
 ];
 
@@ -106,6 +224,7 @@ fn install_missing_bundled(app: &AppHandle) -> AppResult<()> {
         let mut bible = read(&path)?;
         bible.name = bundled.name.to_owned();
         bible.abbreviation = bundled.abbreviation.to_owned();
+        bundled.language.clone_into(&mut bible.language);
         if let Some(copyright) = bundled.copyright {
             copyright.clone_into(&mut bible.copyright);
         }

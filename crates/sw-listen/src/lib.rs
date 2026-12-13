@@ -1,6 +1,6 @@
 //! # sw-listen
 //!
-//! SimpleWorship's Listen: hears the preacher through a microphone and
+//! Aradhana's Listen: hears the preacher through a microphone and
 //! writes down what is said, on this computer, so the scripture they read
 //! can be offered to the operator (see `sw_bible::spoken`).
 //!

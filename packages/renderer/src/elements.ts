@@ -6,6 +6,7 @@
  */
 
 import type { ElementContent, Frame, TextRun, TextStyle } from "@simpleworship/protocol";
+import { withIndicFallback } from "./styles";
 
 /** Joins `property: value` pairs into an inline style string, skipping empty values. */
 function css(declarations: Record<string, string | number | null | undefined>): string {
@@ -51,7 +52,7 @@ export function runStyle(run: TextRun, base: TextStyle): string {
   return css({
     color: run.color,
     "font-size": run.fontSize ? `${round(run.fontSize / base.fontSize)}em` : null,
-    "font-family": run.fontFamily,
+    "font-family": withIndicFallback(run.fontFamily),
     // A weight chosen for these words wins; bold makes them bolder than the box.
     "font-weight": run.fontWeight ? String(run.fontWeight) : run.bold ? "bolder" : null,
     "font-style": run.italic ? "italic" : null,

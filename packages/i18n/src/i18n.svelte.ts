@@ -1,5 +1,5 @@
 /**
- * Translations of SimpleWorship's interface.
+ * Translations of Aradhana's interface.
  *
  * Every piece of text the operator reads comes from `t("key")`, with the
  * words in `messages/<language>.json`. English (`en.json`) is complete;
@@ -14,8 +14,17 @@
  *   once (the text is reactive), including the menus.
  */
 
+import bn from "./messages/bn.json";
 import en from "./messages/en.json";
 import fr from "./messages/fr.json";
+import gu from "./messages/gu.json";
+import hi from "./messages/hi.json";
+import kn from "./messages/kn.json";
+import ml from "./messages/ml.json";
+import mr from "./messages/mr.json";
+import pa from "./messages/pa.json";
+import ta from "./messages/ta.json";
+import te from "./messages/te.json";
 import tw from "./messages/tw.json";
 
 /** A message: plain text, or different text for one and for many. */
@@ -27,31 +36,66 @@ export type MessageKey = keyof typeof en;
 /** Values to fill in, e.g. `{ count: 3, name: "Amazing Grace" }`. */
 export type MessageValues = Record<string, string | number>;
 
-/** The languages SimpleWorship has, with their names in that language. */
+/** The languages Aradhana has, with their names in that language. */
 export const LANGUAGES = [
   { code: "en", name: "English" },
   { code: "fr", name: "Français" },
   { code: "tw", name: "Twi" },
+  { code: "hi", name: "हिन्दी" },
+  { code: "bn", name: "বাংলা" },
+  { code: "mr", name: "मराठी" },
+  { code: "gu", name: "ગુજરાતી" },
+  { code: "pa", name: "ਪੰਜਾਬੀ" },
+  { code: "ta", name: "தமிழ்" },
+  { code: "te", name: "తెలుగు" },
+  { code: "kn", name: "ಕನ್ನಡ" },
+  { code: "ml", name: "മലയാളം" },
 ] as const;
 
 export type Language = (typeof LANGUAGES)[number]["code"];
 
-const catalogs: Record<Language, Partial<Record<string, Message>>> = { en, fr, tw };
+const catalogs: Record<Language, Partial<Record<string, Message>>> = {
+  en,
+  fr,
+  tw,
+  hi,
+  bn,
+  mr,
+  gu,
+  pa,
+  ta,
+  te,
+  kn,
+  ml,
+};
 
 /**
  * The locale used for plural rules: Twi is a form of Akan, which the
  * system's plural rules know as "ak".
  */
-const PLURAL_LOCALES: Record<Language, string> = { en: "en", fr: "fr", tw: "ak" };
+const PLURAL_LOCALES: Record<Language, string> = {
+  en: "en",
+  fr: "fr",
+  tw: "ak",
+  hi: "hi",
+  bn: "bn",
+  mr: "mr",
+  gu: "gu",
+  pa: "pa",
+  ta: "ta",
+  te: "te",
+  kn: "kn",
+  ml: "ml",
+};
 
 /** Remembered on this computer (shared by all of its windows). */
-const STORAGE_KEY = "simpleworship.language";
+const STORAGE_KEY = "aradhana.language";
 
 function isLanguage(code: string | null | undefined): code is Language {
   return LANGUAGES.some((language) => language.code === code);
 }
 
-/** The computer's language, if SimpleWorship has it. */
+/** The computer's language, if Aradhana has it. */
 function systemLanguage(): Language {
   for (const preferred of navigator.languages ?? [navigator.language]) {
     const code = preferred.toLowerCase().split("-")[0];

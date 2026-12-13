@@ -32,7 +32,7 @@ pub struct ThemeRecord {
     pub id: Id,
     /// The theme (including its name).
     pub theme: Theme,
-    /// One of the starter themes that ship with SimpleWorship.
+    /// One of the starter themes that ship with Aradhana.
     pub builtin: bool,
 }
 

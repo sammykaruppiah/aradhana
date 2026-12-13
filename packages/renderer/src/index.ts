@@ -1,7 +1,7 @@
 /**
  * @module @simpleworship/renderer
  *
- * Draws SimpleWorship slides. The same components power the projector
+ * Draws Aradhana slides. The same components power the projector
  * output, the stage display and every preview thumbnail, so what the
  * operator sees is exactly what the audience sees.
  *

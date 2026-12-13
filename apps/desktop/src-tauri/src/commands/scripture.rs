@@ -7,7 +7,7 @@ use sw_bible::reference::{self, Passage};
 use sw_bible::{BookId, VersePoint, VerseRange};
 use sw_core::{
     BibleInfo, BookOutline, Command, Id, ItemContent, ScheduleItem, ScriptureOptions, SermonPart,
-    TranslationText, Verse,
+    TranslationText, Verse, scripture,
 };
 use tauri::{AppHandle, State};
 use ts_rs::TS;
@@ -164,7 +164,7 @@ pub fn schedule_add_scripture(
 ) -> AppResult<()> {
     let translations = translations(&state, &passage, &bible_ids)?;
     let item = ScheduleItem::new(ItemContent::Scripture {
-        reference: passage.to_string(),
+        reference: scripture::reference(&passage, &translations),
         passage,
         translations,
         options,
@@ -220,12 +220,15 @@ pub fn schedule_add_sermon(
         .map(|part| {
             Ok(match part {
                 NewSermonPart::Point { title, text } => SermonPart::Point { title, text },
-                NewSermonPart::Scripture { passage } => SermonPart::Scripture {
-                    reference: passage.to_string(),
-                    translations: translations(&state, &passage, &bible_ids)?,
-                    passage,
-                    options,
-                },
+                NewSermonPart::Scripture { passage } => {
+                    let translations = translations(&state, &passage, &bible_ids)?;
+                    SermonPart::Scripture {
+                        reference: scripture::reference(&passage, &translations),
+                        translations,
+                        passage,
+                        options,
+                    }
+                }
             })
         })
         .collect::<AppResult<Vec<_>>>()?;
@@ -271,6 +274,7 @@ fn translations(
                 bible_id: id,
                 abbreviation: info.abbreviation,
                 copyright: info.copyright,
+                language: info.language,
                 verses: bibles.passage(id, passage)?,
             })
         })

@@ -117,3 +117,50 @@ fn easyworship_bibles() {
         assert!(!john_3_16.is_empty());
     }
 }
+
+/// The Bibles of India bundled with Aradhana: each imports whole (66 books),
+/// clean, with John 3:16 present, and its language is recognised from its
+/// script so its book names show in that language.
+#[test]
+#[ignore = "large files; run with --ignored"]
+fn bibles_of_india() {
+    use sw_bible::{BookId, import::guess_language};
+
+    let cases = [
+        ("hin2017_usfm.zip", "hi", "प्रेम"),
+        ("benirv_usfm.zip", "bn", "ঈশ্বর"),
+        ("asmfb_usfm.zip", "as", "ঈশ্বৰ"),
+        ("guj2017_usfm.zip", "gu", "ઈશ્વર"),
+        ("kanirv_usfm.zip", "kn", "ದೇವರು"),
+        ("mal_usfm.zip", "ml", "ദൈവം"),
+        ("mal2015_usfm.zip", "ml", "ദൈവം"),
+        ("mar_usfm.zip", "mr", "देवाने"),
+        ("ory_usfm.zip", "or", "ପରମେଶ୍ୱର"),
+        ("pan_usfm.zip", "pa", "ਪਰਮੇਸ਼ੁਰ"),
+        ("tam2017_usfm.zip", "ta", "தேவன்"),
+        ("tel2017_usfm.zip", "te", "దేవుడు"),
+    ];
+    for (file, language, god) in cases {
+        let bible = import_bundled(file);
+        let books: std::collections::BTreeSet<BookId> =
+            bible.verses.iter().map(|v| v.book).collect();
+        assert_eq!(books.len(), 66, "{file}: books");
+        assert!(
+            bible.verses.len() > 31_000,
+            "{file}: {} verses",
+            bible.verses.len()
+        );
+        assert_eq!(
+            guess_language(&bible.verses),
+            Some(language),
+            "{file}: language"
+        );
+        let john_3_16 = text(&bible, 43, 3, 16);
+        assert!(!john_3_16.is_empty(), "{file}: John 3:16 missing");
+        assert!(
+            john_3_16.contains(god) || text(&bible, 1, 1, 1).contains(god),
+            "{file}: expected {god:?} in John 3:16 or Genesis 1:1: {john_3_16}"
+        );
+        assert_clean(&bible);
+    }
+}

@@ -1,6 +1,6 @@
 [package]
 name = "sw-bible"
-description = "SimpleWorship Bible support: books, reference parsing and Bible file import."
+description = "Aradhana Bible support: books, reference parsing and Bible file import."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

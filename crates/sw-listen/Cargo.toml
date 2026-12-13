@@ -1,6 +1,6 @@
 [package]
 name = "sw-listen"
-description = "SimpleWorship's Listen: speech to text from a microphone, on this computer (Whisper), for finding the scripture a preacher reads"
+description = "Aradhana's Listen: speech to text from a microphone, on this computer (Whisper), for finding the scripture a preacher reads"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

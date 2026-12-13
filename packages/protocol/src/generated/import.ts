@@ -49,7 +49,7 @@ export type ImportedSong = {
    */
   ccliNumber: string;
   /**
-   * Lyrics with `[Section]` tags, as SimpleWorship stores them.
+   * Lyrics with `[Section]` tags, as Aradhana stores them.
    */
   lyrics: string;
   /**

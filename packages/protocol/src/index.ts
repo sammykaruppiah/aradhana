@@ -1,7 +1,7 @@
 /**
  * @module @simpleworship/protocol
  *
- * Everything a SimpleWorship front end needs to talk to the engine:
+ * Everything a Aradhana front end needs to talk to the engine:
  *
  * - The data types (`Command`, `EngineEvent`, `Presentation`, …). They are
  *   generated from the Rust code by ts-rs, so they always match the backend.

@@ -23,7 +23,7 @@
 
 <div class="mirror">
   <header>
-    <span class="brand">SimpleWorship</span>
+    <span class="brand">Aradhana</span>
     <Popover
       label={screensOn > 0 ? t("toolbar.screensOn", { count: screensOn }) : t("toolbar.screens")}
       align="start"

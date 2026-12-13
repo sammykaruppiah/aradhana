@@ -120,7 +120,7 @@
     justify-content: center;
     background: rgba(0, 0, 0, 0.82);
     color: #fff;
-    font-family: "Open Sans", Helvetica, Arial, sans-serif;
+    font-family: "Open Sans", "Aradhana Indic", Helvetica, Arial, sans-serif;
     font-size: 54px;
     font-weight: 600;
     overflow: hidden;

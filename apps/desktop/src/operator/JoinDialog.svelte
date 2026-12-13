@@ -7,7 +7,7 @@
   Computers on the network are listed by themselves (or type an address).
   On the main computer, Remote › Connect a Phone shows the code to type;
   its operator then allows this computer and chooses what it may do. Both
-  must run the same version of SimpleWorship.
+  must run the same version of Aradhana.
 -->
 <script lang="ts">
   import type { FoundHost } from "@simpleworship/protocol";

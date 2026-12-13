@@ -1,5 +1,5 @@
 /**
- * Joining another SimpleWorship computer (the one running the service):
+ * Joining another Aradhana computer (the one running the service):
  * whether this computer has, as what (an operator or a mirror), and the
  * connection. The link itself is in Rust (see `src-tauri/src/link.rs`).
  *

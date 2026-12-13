@@ -82,7 +82,7 @@ pub enum Format {
 pub enum ImportError {
     /// The file is not in any format we know.
     #[error(
-        "this file is not a Bible in a format SimpleWorship can read (OSIS, Zefania, OpenSong, USX or USFM)"
+        "this file is not a Bible in a format Aradhana can read (OSIS, Zefania, OpenSong, USX or USFM)"
     )]
     UnknownFormat,
     /// The file looked right but contained no verses we could read.
@@ -248,6 +248,57 @@ fn finish(bible: &mut BibleData) {
     ] {
         *field = clean_text(field);
     }
+    if bible.language.is_empty()
+        && let Some(language) = guess_language(&bible.verses)
+    {
+        language.clone_into(&mut bible.language);
+    }
+}
+
+/// Guesses the language of a Bible whose file does not say, from the script
+/// of its text, for the languages of India (so its book names show in that
+/// language). Scripts shared by two languages are told apart by letters only
+/// one of them uses often: ৰ / ৱ for Assamese (not Bengali), ळ for Marathi
+/// (not Hindi). Returns `None` for any other script.
+pub fn guess_language(verses: &[VerseText]) -> Option<&'static str> {
+    let mut counts = [0usize; 9];
+    let (mut assamese, mut marathi, mut total) = (0usize, 0usize, 0usize);
+    for verse in verses.iter().take(2000) {
+        for c in verse.text.chars() {
+            let code = u32::from(c);
+            if !c.is_alphabetic() {
+                continue;
+            }
+            total += 1;
+            if (0x0900..0x0D80).contains(&code) {
+                counts[((code - 0x0900) / 0x80) as usize] += 1;
+            }
+            match c {
+                'ৰ' | 'ৱ' => assamese += 1,
+                'ळ' => marathi += 1,
+                _ => {}
+            }
+        }
+    }
+    let (block, &count) = counts.iter().enumerate().max_by_key(|(_, count)| **count)?;
+    if total == 0 || count * 2 < total {
+        return None;
+    }
+    // One ळ or ৰ in a thousand letters is far more than Hindi or Bengali use.
+    let often = |letters: usize| letters * 1000 >= count;
+    Some(match block {
+        0 if often(marathi) => "mr",
+        0 => "hi",
+        1 if often(assamese) => "as",
+        1 => "bn",
+        2 => "pa",
+        3 => "gu",
+        4 => "or",
+        5 => "ta",
+        6 => "te",
+        7 => "kn",
+        _ => "ml",
+    })
 }
 
 /// Collapses runs of whitespace (including line breaks) into single spaces,

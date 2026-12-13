@@ -1,6 +1,6 @@
 [package]
 name = "sw-core"
-description = "SimpleWorship domain model and presentation engine (no I/O)."
+description = "Aradhana domain model and presentation engine (no I/O)."
 version.workspace = true
 edition.workspace = true
 license.workspace = true

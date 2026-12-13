@@ -105,7 +105,7 @@
     align-items: stretch;
     max-width: calc(1300 * var(--u));
     color: var(--ink);
-    font-family: var(--font, "Montserrat", "Open Sans", sans-serif);
+    font-family: var(--font, "Montserrat", "Open Sans"), "Aradhana Indic", sans-serif;
   }
 
   .left {

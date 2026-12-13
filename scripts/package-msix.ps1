@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Packages SimpleWorship into an MSIX package for Microsoft Store submission.
+    Packages Aradhana into an MSIX package for Microsoft Store submission.
 
 .DESCRIPTION
     Assembles the required Windows Store package layout (binary, resources, AppxManifest.xml, and Store Assets),
@@ -8,7 +8,7 @@
 
 .PARAMETER IdentityName
     The Package/Identity Name reserved in Microsoft Partner Center.
-    (e.g., 'PennyCodes.SimpleWorship' or 'SimpleWorship')
+    (e.g., 'PennyCodes.Aradhana' or 'Aradhana')
 
 .PARAMETER PublisherId
     The Publisher ID from Microsoft Partner Center (e.g., 'CN=12345678-ABCD-EF01-2345-6789ABCDEF01').
@@ -26,16 +26,16 @@
     Switch to generate a local self-signed certificate and sign the MSIX for local testing.
 
 .EXAMPLE
-    .\scripts\package-msix.ps1 -IdentityName "PennyCodes.SimpleWorship" -PublisherId "CN=12345678-ABCD-EF01-2345-6789ABCDEF01" -PublisherDisplayName "Prince Takyi Akomea"
+    .\scripts\package-msix.ps1 -IdentityName "PennyCodes.Aradhana" -PublisherId "CN=12345678-ABCD-EF01-2345-6789ABCDEF01" -PublisherDisplayName "Prince Takyi Akomea"
 #>
 
 [CmdletBinding()]
 param(
-    [string]$IdentityName = "SimpleWorship",
+    [string]$IdentityName = "Aradhana",
 
     [string]$PublisherId = "",
 
-    [string]$PublisherDisplayName = "SimpleWorship",
+    [string]$PublisherDisplayName = "Aradhana",
 
     [string]$Version = "",
 
@@ -52,8 +52,8 @@ $TauriDir = Join-Path $RootDir "apps\desktop\src-tauri"
 $IconsDir = Join-Path $TauriDir "icons"
 $TargetReleaseDir = Join-Path $RootDir "target\release"
 
-$ProductName = "SimpleWorship"
-$DefaultExe = "SimpleWorship.exe"
+$ProductName = "Aradhana"
+$DefaultExe = "Aradhana.exe"
 $Description = "Free, open-source worship presentation software."
 $ManifestTemplate = Join-Path $TauriDir "windows\AppxManifest.xml.template"
 
@@ -209,7 +209,7 @@ $ManifestContent = Get-Content $ManifestTemplate -Raw
 
 $ManifestContent = $ManifestContent `
     -replace "\{\{IDENTITY_NAME\}\}", $IdentityName `
-    -replace "\{\{PUBLISHER_ID\}\}", $(if ($PublisherId) { $PublisherId } else { "CN=SimpleWorship" }) `
+    -replace "\{\{PUBLISHER_ID\}\}", $(if ($PublisherId) { $PublisherId } else { "CN=Aradhana" }) `
     -replace "\{\{PUBLISHER_DISPLAY_NAME\}\}", $PublisherDisplayName `
     -replace "\{\{PACKAGE_VERSION\}\}", $Version `
     -replace "\{\{PRODUCT_NAME\}\}", $ProductName `
@@ -249,7 +249,7 @@ if ($SignForLocalTest) {
     Write-Host "`nSigning package for local testing..." -ForegroundColor Cyan
     $SignTool = Find-WindowsSdkTool "signtool.exe"
     if ($SignTool) {
-        $CertSubj = if ($PublisherId) { $PublisherId } else { "CN=SimpleWorship" }
+        $CertSubj = if ($PublisherId) { $PublisherId } else { "CN=Aradhana" }
         Write-Host "Creating self-signed dev certificate for $CertSubj..."
         $Cert = New-SelfSignedCertificate `
             -Type Custom `

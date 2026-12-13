@@ -1,6 +1,6 @@
 [package]
 name = "sw-ndi"
-description = "SimpleWorship's NDI output: the NDI runtime, frames taken from a webview, and fades between them"
+description = "Aradhana's NDI output: the NDI runtime, frames taken from a webview, and fades between them"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
@@ -27,7 +27,7 @@ png = "0.17"
 webview2-com = "0.39"
 windows = { version = "0.62", features = ["Win32_Foundation", "Win32_System_Com", "Win32_System_Com_StructuredStorage"] }
 
-# The workspace forbids unsafe code; this crate is where SimpleWorship talks
+# The workspace forbids unsafe code; this crate is where Aradhana talks
 # to the NDI library and the system's webviews, so it allows it only in
 # the modules that need it (see `lib.rs`).
 [lints.rust]

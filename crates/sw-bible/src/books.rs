@@ -7,10 +7,13 @@
 //!
 //! Each book also knows its identifiers in the common file formats (OSIS
 //! and USFM codes), its English name, and the abbreviations people type.
-//! Names for other languages can be added as further tables later.
+//! Names in the languages of India are in [`crate::local_names`]: see
+//! [`BookId::name_in`] and [`by_local_name`].
 
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
+
+use crate::local_names::{LOCAL_NAMES, LocalNames};
 
 /// Identifies a book: 1 = Genesis … 66 = Revelation, 67+ = deuterocanon.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, TS)]
@@ -60,6 +63,69 @@ impl BookId {
     }
 }
 
+impl BookId {
+    /// The name in a language (`"hi"` or `"hin"`, …) when there is a table
+    /// for it, otherwise the English name. `"John"` is `"यूहन्ना"` in Hindi.
+    pub fn name_in(self, language: &str) -> String {
+        local_table(language)
+            .and_then(|table| table.books.iter().find(|(id, _, _)| *id == self.0))
+            .map(|(_, name, _)| (*name).to_owned())
+            .unwrap_or_else(|| self.name())
+    }
+}
+
+/// The book-name table for a language code, if there is one. Accepts ISO
+/// 639-1 and 639-3 codes and regional tags (`"hi"`, `"hin"`, `"hi-IN"`).
+pub fn local_table(language: &str) -> Option<&'static LocalNames> {
+    let code = language
+        .split(['-', '_'])
+        .next()
+        .unwrap_or_default()
+        .trim()
+        .to_ascii_lowercase();
+    if code.is_empty() {
+        return None;
+    }
+    LOCAL_NAMES
+        .iter()
+        .find(|table| table.codes.contains(&code.as_str()))
+}
+
+/// Finds a book by its name or abbreviation in any language of India
+/// ("यूहन्ना", "யோவான்", "1 కొరింతీ"), exactly.
+pub fn by_local_name(name: &str) -> Option<BookId> {
+    let key = normalize_name(name);
+    local_matches(&key, false).next()
+}
+
+/// Every book whose local name or abbreviation is (`prefix: false`) or
+/// starts with (`prefix: true`) the normalized `key`, in canonical order,
+/// each book once.
+pub(crate) fn local_matches(key: &str, prefix: bool) -> impl Iterator<Item = BookId> + '_ {
+    let mut seen = [false; 256];
+    let mut found = Vec::new();
+    if !key.is_empty() {
+        for table in LOCAL_NAMES {
+            for (id, name, aliases) in table.books {
+                let hit = std::iter::once(name).chain(aliases.iter()).any(|spelling| {
+                    let spelling = normalize_name(spelling);
+                    if prefix {
+                        spelling.starts_with(key)
+                    } else {
+                        spelling == key
+                    }
+                });
+                if hit && !seen[usize::from(*id)] {
+                    seen[usize::from(*id)] = true;
+                    found.push(BookId(*id));
+                }
+            }
+        }
+    }
+    found.sort();
+    found.into_iter()
+}
+
 /// Finds a book by its OSIS identifier (`"Gen"`), ignoring case.
 pub fn by_osis(osis: &str) -> Option<&'static Book> {
     BOOKS
@@ -100,8 +166,12 @@ impl Book {
 /// with a leading Roman numeral or ordinal turned into a digit.
 ///
 /// `"1 Cor."`, `"I Cor"` and `"First Corinthians"` all start with `"1co"`.
+///
+/// Indian scripts keep their vowel signs and viramas (which are not
+/// "letters" to Unicode, but change the word), and their digits become
+/// ASCII digits: `"୧ କରିନ୍ଥୀୟ"` and `"1 କରିନ୍ଥୀୟ"` are the same.
 pub fn normalize_name(name: &str) -> String {
-    let lower = name.trim().to_lowercase();
+    let lower = ascii_digits(name.trim()).to_lowercase();
 
     // A numeral only counts when it is a separate word ("ii kings"), so
     // that "isa" (Isaiah) is not read as "1 sa" (1 Samuel).
@@ -132,8 +202,40 @@ pub fn normalize_name(name: &str) -> String {
     }
 
     let mut key = prefix.to_owned();
-    key.extend(rest.chars().filter(|c| c.is_alphanumeric()));
+    key.extend(
+        rest.chars()
+            .filter(|&c| c.is_alphanumeric() || is_indic_mark(c)),
+    );
     key
+}
+
+/// Turns the digits of the scripts of India (०–९, ০–৯, ੦–੯, ૦–૯, ୦–୯, ௦–௯,
+/// ౦–౯, ೦–೯, ൦–൯) into ASCII digits, leaving everything else as it is, so
+/// "यूहन्ना ३:१६" reads like "यूहन्ना 3:16".
+pub fn ascii_digits(text: &str) -> String {
+    text.chars().map(|c| indic_digit(c).unwrap_or(c)).collect()
+}
+
+/// The ASCII digit for a digit of an Indian script.
+fn indic_digit(c: char) -> Option<char> {
+    let code = u32::from(c);
+    // Each script's block (0x0900 Devanagari … 0x0D00 Malayalam, 0x80 wide)
+    // has its digits at offsets 0x66–0x6F.
+    if (0x0900..0x0D80).contains(&code) {
+        let offset = code & 0x7F;
+        if (0x66..=0x6F).contains(&offset) {
+            return char::from_digit(offset - 0x66, 10);
+        }
+    }
+    None
+}
+
+/// Vowel signs, viramas, nuktas and other marks of the Indian scripts that
+/// are part of a word but are not alphabetic to Unicode. Dandas (।, ॥) and
+/// the joiners ZWJ / ZWNJ are left out.
+fn is_indic_mark(c: char) -> bool {
+    let code = u32::from(c);
+    (0x0900..0x0D80).contains(&code) && !matches!(code, 0x0964 | 0x0965) && !c.is_numeric()
 }
 
 /// Shorthand for the table below.
@@ -487,6 +589,53 @@ mod tests {
         assert_eq!(normalize_name("First John"), "1john");
         assert_eq!(normalize_name("Song of Songs"), "songofsongs");
         assert_eq!(normalize_name("Isa"), "isa", "not 1 Samuel");
+    }
+
+    #[test]
+    fn normalizes_indian_scripts() {
+        // Vowel signs and viramas are kept: they change the word.
+        assert_eq!(normalize_name("यूहन्ना"), "यूहन्ना");
+        assert_eq!(normalize_name("1 कुरि."), "1कुरि");
+        // Odia digits become ASCII digits.
+        assert_eq!(normalize_name("୧ କରିନ୍ଥୀୟ"), normalize_name("1 କରିନ୍ଥୀୟ"));
+        assert_eq!(ascii_digits("यूहन्ना ३:१६"), "यूहन्ना 3:16");
+        assert_eq!(ascii_digits("யோவான் ௩:௧௬"), "யோவான் 3:16");
+    }
+
+    #[test]
+    fn names_books_in_the_languages_of_india() {
+        let john = BookId(43);
+        assert_eq!(john.name_in("hi"), "यूहन्ना");
+        assert_eq!(john.name_in("hin"), "यूहन्ना");
+        assert_eq!(john.name_in("hi-IN"), "यूहन्ना");
+        assert_eq!(john.name_in("ta"), "யோவான்");
+        assert_eq!(john.name_in("ml"), "യോഹന്നാന്‍");
+        assert_eq!(john.name_in("en"), "John");
+        assert_eq!(john.name_in(""), "John");
+        for table in LOCAL_NAMES {
+            assert_eq!(table.books.len(), 66, "{}", table.language);
+            for (index, (id, name, _)) in table.books.iter().enumerate() {
+                assert_eq!(usize::from(*id), index + 1, "{} {name}", table.language);
+                assert!(!name.trim().is_empty());
+            }
+        }
+    }
+
+    #[test]
+    fn every_local_name_finds_its_own_book() {
+        for table in LOCAL_NAMES {
+            for (id, name, _) in table.books {
+                assert_eq!(
+                    by_local_name(name),
+                    Some(BookId(*id)),
+                    "{} {name}",
+                    table.language
+                );
+            }
+        }
+        assert_eq!(by_local_name("यूहन्ना"), Some(BookId(43)));
+        assert_eq!(by_local_name("ஆதியாகமம்"), Some(BookId(1)));
+        assert_eq!(by_local_name("Hezekiah"), None);
     }
 
     #[test]

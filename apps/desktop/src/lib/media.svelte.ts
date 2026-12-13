@@ -99,7 +99,7 @@ class MediaStore {
   }
 
   /**
-   * SimpleWorship 0.5.x kept each file's Scaling in this window's browser
+   * Aradhana 0.5.x kept each file's Scaling in this window's browser
    * storage, where the screens and other computers could not see it. Moves
    * any found there into the library. A choice that could not be saved
    * stays in storage and is tried again the next time the window opens;

@@ -72,9 +72,9 @@ impl OutputKind {
 
     fn title(self) -> &'static str {
         match self {
-            OutputKind::Projector => "SimpleWorship Output",
-            OutputKind::Stage => "SimpleWorship Stage Display",
-            OutputKind::Stream => "SimpleWorship Stream",
+            OutputKind::Projector => "Aradhana Output",
+            OutputKind::Stage => "Aradhana Stage Display",
+            OutputKind::Stream => "Aradhana Stream",
         }
     }
 

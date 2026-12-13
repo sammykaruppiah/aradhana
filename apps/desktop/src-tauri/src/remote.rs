@@ -238,7 +238,7 @@ fn stop(app: &AppHandle) {
     }
 }
 
-/// Announces SimpleWorship on the network as `simpleworship.local`, for
+/// Announces Aradhana on the network as `aradhana.local`, for
 /// phones that can open addresses by name. Best effort: many networks and
 /// phones do not support it, and the QR code works without it.
 fn announce(app: &AppHandle, port: u16) -> Option<mdns_sd::ServiceDaemon> {
@@ -246,15 +246,15 @@ fn announce(app: &AppHandle, port: u16) -> Option<mdns_sd::ServiceDaemon> {
     let addresses: Vec<IpAddr> = local_addresses();
     let service = mdns_sd::ServiceInfo::new(
         "_http._tcp.local.",
-        "SimpleWorship",
-        "simpleworship.local.",
+        "Aradhana",
+        "aradhana.local.",
         &addresses[..],
         port,
         &[("path", "/")][..],
     )
     .ok()?;
     daemon.register(service).ok()?;
-    // For other SimpleWorship computers looking for one to join (see
+    // For other Aradhana computers looking for one to join (see
     // `link.rs`): its name and version.
     let name = computer_name(app);
     let version = app.package_info().version.to_string();
@@ -266,11 +266,11 @@ fn announce(app: &AppHandle, port: u16) -> Option<mdns_sd::ServiceDaemon> {
     if let Ok(joinable) = mdns_sd::ServiceInfo::new(
         crate::link::SERVICE_TYPE,
         if instance.trim().is_empty() {
-            "SimpleWorship"
+            "Aradhana"
         } else {
             instance.trim()
         },
-        "simpleworship.local.",
+        "aradhana.local.",
         &addresses[..],
         port,
         &[
@@ -284,7 +284,7 @@ fn announce(app: &AppHandle, port: u16) -> Option<mdns_sd::ServiceDaemon> {
     Some(daemon)
 }
 
-/// Identifies this running copy of SimpleWorship on the network (new each
+/// Identifies this running copy of Aradhana on the network (new each
 /// time it starts), so a computer never lists or joins itself, whatever
 /// network addresses it has.
 pub fn instance_id() -> &'static str {

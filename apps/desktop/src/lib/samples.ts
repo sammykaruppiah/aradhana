@@ -43,7 +43,7 @@ export function sampleScripture(theme: Theme): RenderFrame {
 /** A sample slide for presentations (no song footer or scripture reference). */
 export function samplePresentation(theme: Theme): RenderFrame {
   return {
-    text: "Welcome to SimpleWorship\nLet everything that has breath praise the Lord",
+    text: "Welcome to Aradhana\nLet everything that has breath praise the Lord",
     scripture: null,
     caption: null,
     rich: null,

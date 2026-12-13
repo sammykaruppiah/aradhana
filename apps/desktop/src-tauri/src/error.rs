@@ -81,18 +81,16 @@ pub enum AppError {
     Conversion(String),
 
     /// The host computer this one joined cannot be reached right now.
-    #[error(
-        "the main SimpleWorship computer cannot be reached; check it is on and on the same network"
-    )]
+    #[error("the main Aradhana computer cannot be reached; check it is on and on the same network")]
     HostUnreachable,
 
     /// The host computer refused or could not carry out a request.
     #[error("{0}")]
     FromHost(String),
 
-    /// The host computer runs another version of SimpleWorship.
+    /// The host computer runs another version of Aradhana.
     #[error(
-        "that computer runs SimpleWorship {host}, this one {ours}: update both to the same version first"
+        "that computer runs Aradhana {host}, this one {ours}: update both to the same version first"
     )]
     HostVersion {
         /// The host's version.

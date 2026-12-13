@@ -1,8 +1,8 @@
 //! The NDI library, loaded at run time, and sending pictures through it.
 //!
-//! SimpleWorship does not ship the NDI library: the user installs the free
+//! Aradhana does not ship the NDI library: the user installs the free
 //! NDI Tools or NDI Runtime from ndi.video, and it is loaded from where
-//! those put it. Only the few functions SimpleWorship needs are looked up.
+//! those put it. Only the few functions Aradhana needs are looked up.
 //! The type layouts below follow NDI's own headers (`Processing.NDI.*.h`,
 //! MIT-licensed), NDI SDK 5 and 6.
 
@@ -30,7 +30,7 @@ pub enum NdiError {
         /// Where it looked, for the log.
         looked: String,
     },
-    /// The library is there but is not one SimpleWorship can use.
+    /// The library is there but is not one Aradhana can use.
     #[error("the NDI library at {path} cannot be used: {reason}")]
     Unusable {
         /// The file.
