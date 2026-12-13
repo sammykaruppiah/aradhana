@@ -10,7 +10,7 @@ offer the update.
 | Platform | Files | Notes |
 | -------- | ----- | ----- |
 | macOS 11+ | `Aradhana_<version>_universal.dmg` | One app for Apple Silicon and Intel Macs. |
-| Windows 10/11 | `Aradhana_<version>_x64-setup.exe`, `Aradhana_<version>_x64_en-US.msi` | The `.exe` installs for the current user (no admin needed); the `.msi` suits IT-managed computers. WebView2 is downloaded if missing. |
+| Windows 10/11 | `Aradhana_<version>_x64-setup.exe`, `Aradhana_<version>_x64_en-US.msi` | The `.exe` installs for the current user (no admin needed); the `.msi` suits IT-managed computers. Both carry Microsoft's WebView2 installer (about 130 MB of the download), so they install with no internet, from a pen drive, on Windows 10 computers that lack it. |
 | Linux | `.AppImage`, `.deb`, `.rpm` | The `.deb` and `.rpm` pull in the GStreamer plugins for video. |
 
 Each also gets a `.sig` file, and the release gets a `latest.json`: that

@@ -139,7 +139,7 @@ English only for now.
 
 | Computer | Package |
 | -------- | ------- |
-| Windows 10 or 11 | `.exe` installer or `.msi` |
+| Windows 10 or 11 (64-bit) | `.exe` installer or `.msi`; both install with no internet |
 | Mac (Apple Silicon or Intel), macOS 11+ | `.dmg` |
 | Linux | `.AppImage`, `.deb` or `.rpm` |
 | Chromebook | the Linux `.deb`, once Linux is turned on (**Settings › About ChromeOS › Developers**) |
