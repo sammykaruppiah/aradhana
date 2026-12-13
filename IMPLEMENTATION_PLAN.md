@@ -65,11 +65,11 @@ Order follows risk to a church's data first, then security, then support.
 | 1.9 | Media file names checked before showing (defence in depth) | – | Frontend test | Done |
 | 1.10 | Capabilities: file dialogs in the operator window only; CI `contents: read`; fixed tool version; secrets via env | – | Real app: dialogs still open; YAML valid | Done (the CI/release parts run on the next push/tag) |
 | 1.11 | SHA-256 checksums attached to each release | – | Job runs on the next tag | Done, not yet run |
-| 1.12 | Help › Save Troubleshooting Report… (offline, home folder shortened to `~`) | – | Unit tests for redaction and log tail; real app saves a report | In progress |
+| 1.12 | Help › Save Troubleshooting Report… (offline, home folder shortened to `~`) | – | Unit tests for redaction and log tail; real app saves a report | Done |
 | 1.13 | Pin workflow actions to commit SHAs (+ Dependabot for actions) | – | Every `uses:` pinned | Blocked here: this session may not read other repositories; steps in progress file |
 | 1.14 | Phone service on private addresses only; token out of URLs | – | Test on a real phone over Wi-Fi | Needs hardware verification |
 | 1.15 | Role-filtered events to phones | – | Integration test: Stage device doesn't get notes | Pending |
-| 1.16 | Undo for removing schedule items; restore for deleted songs | – | Frontend tests | Pending |
+| 1.16 | Undo for removing schedule items (done); restore for deleted songs (pending) | – | Frontend tests; real app | Half done |
 | 1.17 | Notice a projector unplugged / plugged in during a service | – | Needs a real second display | Pending (hardware) |
 | 1.18 | Licensing check: third-party notices for bundled Bibles, fonts and crates | – | A generated notices file is in each installer | Pending |
 | 1.19 | Update signing key, code signing, notarisation | Maintainer | Exact steps in `docs/releasing.md` | Maintainer action |

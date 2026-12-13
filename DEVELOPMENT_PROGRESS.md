@@ -87,6 +87,13 @@ and "about 105 MB").
 - Restore → confirmation → app restarted itself → the library matched the
   backup, the previous library was kept as `before-restore-…`, the
   "Backup restored" notice appeared.
+- Help › Save Troubleshooting Report… is in the menu (Tamil label), the
+  save dialog opens from the operator window (after the capability
+  change), and the report lists version, system, screens, 16 Bibles,
+  backups and the log, with the home folder shown as `~` (checked: the
+  real home path appears 0 times).
+- Removing a schedule item with Delete shows "“நன்றி நன்றி” நீக்கப்பட்டது.
+  [Undo]"; Undo put the song back.
 
 ### Measured
 - `PRAGMA quick_check` on a 210 MB library (bundled Bibles): 0.9 s.
@@ -126,8 +133,8 @@ and "about 105 MB").
 
 ## Next actions
 
-1. Finish verifying the troubleshooting report and undo in the release
-   build; push the branch.
+1. Maintainer: review the branch (a pull request when you want one) and
+   merge; then the next tag runs the checksums job.
 2. Plan 1.15 (role-filtered events), 1.18 (third-party notices file).
 3. Phase 2.1: phonetic song search ("Nandri Yesuve" finds Tamil-script
    songs) via a Latin-transliteration FTS index.
