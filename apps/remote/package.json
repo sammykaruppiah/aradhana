@@ -1,6 +1,6 @@
 {
   "name": "@simpleworship/remote",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "description": "Aradhana's phone remote: a web app served by Aradhana to phones and tablets on the church's network.",
   "license": "GPL-3.0-or-later",

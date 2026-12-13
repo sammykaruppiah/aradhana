@@ -5,8 +5,10 @@
 #
 # Secrets (Settings › Secrets and variables › Actions):
 #
-# - TAURI_SIGNING_PRIVATE_KEY (required) and TAURI_SIGNING_PRIVATE_KEY_PASSWORD:
-#   sign the update files, so the app only installs real releases.
+# - TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD: sign
+#   the update files, so the app only installs real releases. Without them
+#   the installers are still built, but with no update files: installed
+#   copies are not offered that release as an update.
 # - Optional macOS signing and notarisation: APPLE_CERTIFICATE,
 #   APPLE_CERTIFICATE_PASSWORD, APPLE_SIGNING_IDENTITY, APPLE_ID,
 #   APPLE_PASSWORD, APPLE_TEAM_ID.
@@ -100,6 +102,23 @@ jobs:
           fi
           echo "SIGNING_CONFIG=$config" >> "$GITHUB_ENV"
 
+      # Without the update signing key, build the installers alone: no
+      # update files, and no latest.json for installed copies to find.
+      - name: Update files, if the signing key is set
+        shell: bash
+        env:
+          KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if [ -n "$KEY" ]; then
+            echo "UPDATER=true" >> "$GITHUB_ENV"
+            echo "RELEASE_CONFIG=--config src-tauri/tauri.release.conf.json" >> "$GITHUB_ENV"
+            echo "Signing the update files."
+          else
+            echo "UPDATER=false" >> "$GITHUB_ENV"
+            echo "RELEASE_CONFIG=" >> "$GITHUB_ENV"
+            echo "::warning::No TAURI_SIGNING_PRIVATE_KEY: installers only, with no update files."
+          fi
+
       # The release's text is this version's section of CHANGELOG.md. It is
       # also what installed copies show when they offer the update (it goes
       # into latest.json). Fails here if the changelog has no section for it.
@@ -129,12 +148,12 @@ jobs:
           releaseDraft: true
           prerelease: false
           # latest.json tells installed copies about this release.
-          includeUpdaterJson: true
-          # The release config adds the update files; on Windows the signing
-          # config is merged in too.
+          includeUpdaterJson: ${{ env.UPDATER == 'true' }}
+          # The release config adds the update files (when the key is set);
+          # on Windows the signing config is merged in too.
           args: >-
             ${{ matrix.args }}
-            --config src-tauri/tauri.release.conf.json
+            ${{ env.RELEASE_CONFIG }}
             ${{ runner.os == 'Windows' && format('--config {0}', env.SIGNING_CONFIG) || '' }}
 
       # The Microsoft Store package. Partner Center signs it on upload, so it

@@ -1,8 +1,35 @@
 # Changelog
 
-What changed in each release of SimpleWorship. The newest release is at
-the top. Each release's notes are also shown in the app when it offers the
+What changed in each release of Aradhana (and, before 0.9.1, of
+SimpleWorship, which Aradhana is built on). The newest release is at the
+top. Each release's notes are also shown in the app when it offers the
 update.
+
+## 0.9.1 (13 December 2026)
+
+The first release of Aradhana: SimpleWorship with the languages and Bibles
+of India.
+
+- **Twelve Bibles of India built in:** Hindi, Marathi, Bengali, Assamese,
+  Gujarati, Punjabi, Odia, Tamil, Telugu, Kannada and Malayalam (the Indian
+  Revised Version), and the Malayalam 1910 Bible. They work with no
+  internet.
+- **Book names in each language:** type references in Indian scripts and
+  digits (யோவான் 3:16, यूहन्ना ३:१६), and see them on screen in the
+  Bible's own language.
+- **The interface in nine Indian languages:** Hindi, Bengali, Marathi,
+  Gujarati, Punjabi, Tamil, Telugu, Kannada and Malayalam (Settings ›
+  Language).
+- **Fonts for every Indian script** are built in, so the words show
+  correctly on any computer.
+- **Songs in English letters too:** a song in an Indian script can show
+  each line in English letters (நன்றி as *Nandri*), under the line or
+  instead of it.
+- **Paste a song from any website:** **Paste Song**, or Ctrl+V in the
+  song list, makes a song from lyrics copied from Google or a lyrics site,
+  already set out as slides, with Pallavi, Charanam and the chorus named.
+- **The Windows installers work with no internet**, so they can be
+  installed from a pen drive.
 
 ## 0.9.0 (14 November 2026)
 
