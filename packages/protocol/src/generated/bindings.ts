@@ -2041,6 +2041,21 @@ export type Shadow = {
 export type ShapeKind = "rectangle" | "ellipse" | "line";
 
 /**
+ * A line of a chord sheet, for showing it: its text, and whether it is
+ * a line of chords (shown in another colour) or of words.
+ */
+export type SheetLine = {
+  /**
+   * The line as written, spacing kept.
+   */
+  text: string;
+  /**
+   * Whether it is a line of chords.
+   */
+  chord: boolean;
+};
+
+/**
  * One slide: the text shown on screen at a time.
  */
 export type Slide = {
@@ -2237,6 +2252,12 @@ export type Song = {
    * letters (நன்றி → "Nandri"). See [`crate::transliterate`].
    */
   transliteration: Transliteration;
+  /**
+   * The chord sheet for the musicians: chords above the words, as
+   * printed. Shown only on the stage display, never on the screens.
+   * Empty when the song has none. See [`crate::chords`].
+   */
+  chords: string;
   /**
    * When the song was first saved.
    */

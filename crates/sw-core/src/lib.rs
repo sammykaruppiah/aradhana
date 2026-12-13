@@ -15,6 +15,7 @@
 
 pub mod alerts;
 pub mod audio;
+pub mod chords;
 pub mod command;
 pub mod countdown;
 pub mod deck;

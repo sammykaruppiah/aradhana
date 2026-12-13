@@ -3,12 +3,13 @@
   The stage display ("confidence monitor") for musicians and speakers:
   the live slide in large type, the next slide underneath, the next
   schedule item, a clock, the speaker's timer, and messages from the
-  operator ("Wrap up").
+  operator ("Wrap up"). For the musicians it can show a song's chords, for
+  the section on the screen, in place of the words (Settings).
   It shows text only, never backgrounds, so it is readable from a distance.
   What it shows is set in Settings.
 -->
 <script lang="ts">
-  import type { AppSettings, StageOptions } from "@simpleworship/protocol";
+  import type { AppSettings, SheetLine, StageOptions } from "@simpleworship/protocol";
   import {
     formatClock,
     getMediaUrls,
@@ -18,7 +19,7 @@
   } from "@simpleworship/renderer";
   import { listen } from "@tauri-apps/api/event";
   import { onMount } from "svelte";
-  import { getSettings } from "../lib/api.ts";
+  import { chordsFor, getSettings } from "../lib/api.ts";
   import { engine } from "../lib/engine.svelte.ts";
   import { t } from "../lib/i18n/i18n.svelte.ts";
   import { closeOnEscape } from "../lib/output-window.ts";
@@ -29,7 +30,12 @@
 
   const urls = getMediaUrls();
   let now = $state(serviceNow());
-  let options: StageOptions = $state({ showClock: true, showNext: true, textScale: 100 });
+  let options: StageOptions = $state({
+    showClock: true,
+    showNext: true,
+    textScale: 100,
+    showChords: false,
+  });
 
   onMount(() => {
     const connection = engine.connect();
@@ -55,6 +61,41 @@
   const countdown = $derived(engine.output?.frame?.countdown ?? null);
   const timer = $derived(engine.stage.timer);
   const timerMs = $derived(timer ? stageTimerMs(timer, now) : 0);
+
+  /** The live song, as it is in the schedule (with its chord sheet). */
+  const liveSong = $derived.by(() => {
+    const item = engine.schedule.items.find((item) => item.id === engine.live?.scheduleItem);
+    return item?.content.type === "song" ? item.content.song : null;
+  });
+
+  /** The chords for the section on the screen, when the musicians want them. */
+  let chordLines: SheetLine[] | null = $state(null);
+  $effect(() => {
+    const sheet = options.showChords ? (liveSong?.chords ?? "") : "";
+    const section = current?.section?.name ?? "";
+    if (!sheet.trim()) {
+      chordLines = null;
+      return;
+    }
+    let stale = false;
+    chordsFor(sheet, section)
+      .then((lines) => {
+        if (!stale) chordLines = lines;
+      })
+      .catch(() => {
+        if (!stale) chordLines = null;
+      });
+    return () => {
+      stale = true;
+    };
+  });
+
+  /** The chords' size: as large as fits, by lines and by the longest line. */
+  const chordSize = $derived.by(() => {
+    if (!chordLines) return "";
+    const longest = Math.max(8, ...chordLines.map((line) => line.text.length));
+    return `min(calc(6vh * var(--scale)), ${40 / chordLines.length}vh, ${150 / longest}vw)`;
+  });
 
   /** A presentation page's picture, when the live slide is one. */
   const picture = $derived.by(() => {
@@ -115,6 +156,12 @@
       <span class="section">
         {t("stageView.slideOf", { number: index + 1, total: slides.length })}
       </span>
+    {:else if chordLines}
+      <div class="sheet" style:font-size={chordSize}>
+        {#each chordLines as line, number (number)}
+          <div class:chord={line.chord}>{line.text || " "}</div>
+        {/each}
+      </div>
     {:else}
       <p>{current?.text ?? ""}</p>
     {/if}
@@ -224,6 +271,19 @@
   .current p {
     font-size: calc(7vh * var(--scale));
     font-weight: 600;
+  }
+
+  /* Chords above the words, lined up: a fixed-width font, spacing kept. */
+  .sheet {
+    margin-top: 1vh;
+    font-family: var(--sw-font-mono);
+    font-weight: 600;
+    line-height: 1.2;
+    white-space: pre;
+  }
+
+  .sheet .chord {
+    color: #f59f00;
   }
 
   .current .countdown {

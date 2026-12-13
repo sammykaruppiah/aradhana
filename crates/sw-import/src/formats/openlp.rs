@@ -78,6 +78,7 @@ fn read(database: &Path, report: &mut ImportReport) -> rusqlite::Result<()> {
             ccli_number: ccli.trim().to_owned(),
             lyrics: lyrics_from_xml(&lyrics_xml),
             arrangement: arrangement_from_codes(&order),
+            chords: String::new(),
             source: SOURCE.to_owned(),
         };
         super::openlyrics::push_if_complete(report, song);

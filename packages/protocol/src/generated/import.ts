@@ -57,6 +57,11 @@ export type ImportedSong = {
    */
   arrangement: string;
   /**
+   * The chord sheet, chords above the words, when the source had
+   * chords; otherwise empty.
+   */
+  chords: string;
+  /**
    * Where it came from, for the import list (a file name, or
    * "EasyWorship" for a library).
    */

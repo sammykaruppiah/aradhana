@@ -24,6 +24,10 @@ pub struct StageOptions {
     pub show_next: bool,
     /// Text size, as a percentage of normal.
     pub text_scale: u16,
+    /// For the musicians: show a song's chord sheet, for the section on
+    /// the screen, in place of the slide's words. Songs without chords
+    /// show their words as usual.
+    pub show_chords: bool,
 }
 
 impl Default for StageOptions {
@@ -32,6 +36,7 @@ impl Default for StageOptions {
             show_clock: true,
             show_next: true,
             text_scale: 100,
+            show_chords: false,
         }
     }
 }

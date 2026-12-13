@@ -980,6 +980,12 @@ export type StageOptions = {
    * Text size, as a percentage of normal.
    */
   textScale: number;
+  /**
+   * For the musicians: show a song's chord sheet, for the section on
+   * the screen, in place of the slide's words. Songs without chords
+   * show their words as usual.
+   */
+  showChords: boolean;
 };
 
 /**

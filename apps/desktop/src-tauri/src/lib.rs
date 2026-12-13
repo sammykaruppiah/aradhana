@@ -203,6 +203,8 @@ pub fn run() {
             commands::songs::song_presentation,
             commands::songs::song_transliterate,
             commands::songs::song_tidy_pasted,
+            commands::songs::chords_transpose,
+            commands::songs::chords_part,
             commands::songs::song_show_in_preview,
             commands::schedule::schedule_add_song,
             commands::schedule::schedule_add_text,

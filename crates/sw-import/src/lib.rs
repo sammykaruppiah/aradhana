@@ -52,6 +52,10 @@ pub struct ImportedSong {
     pub lyrics: String,
     /// Section order, e.g. "V1 C V2 C", if the source had one.
     pub arrangement: String,
+    /// The chord sheet, chords above the words, when the source had
+    /// chords; otherwise empty.
+    #[serde(default)]
+    pub chords: String,
     /// Where it came from, for the import list (a file name, or
     /// "EasyWorship" for a library).
     pub source: String,
@@ -70,6 +74,7 @@ impl ImportedSong {
             arrangement: self.arrangement,
             theme_id: None,
             transliteration: sw_core::Transliteration::Off,
+            chords: self.chords,
             created_at: 0,
             updated_at: 0,
         }

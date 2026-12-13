@@ -97,6 +97,7 @@ fn read(data_folder: &Path, report: &mut ImportReport) -> rusqlite::Result<()> {
             ccli_number: ccli.trim().to_owned(),
             lyrics: words,
             arrangement: String::new(),
+            chords: String::new(),
             source: SOURCE.to_owned(),
         });
     }

@@ -197,6 +197,7 @@
           ccliNumber: tidied.ccliNumber,
           lyrics: tidied.lyrics,
           arrangement: tidied.arrangement,
+          chords: tidied.chords,
         },
         text,
       );

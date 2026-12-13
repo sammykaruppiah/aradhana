@@ -16,6 +16,8 @@ use crate::DbError;
 const COLUMNS: &[(&str, &str, &str)] = &[
     // How a song's lines in the scripts of India are shown.
     ("songs", "transliteration", "TEXT NOT NULL DEFAULT 'off'"),
+    // The chord sheet for the musicians.
+    ("songs", "chords", "TEXT NOT NULL DEFAULT ''"),
 ];
 
 /// Adds any of Aradhana's columns the library does not have yet.
@@ -78,5 +80,19 @@ mod tests {
         let loaded = db.songs().get(saved.id).unwrap().unwrap();
         assert_eq!(loaded.transliteration, Transliteration::Below);
         assert_eq!(Song::new("x").transliteration, Transliteration::Off);
+    }
+
+    #[test]
+    fn a_song_keeps_its_chord_sheet() {
+        let db = Database::open_in_memory().unwrap();
+        let mut song = Song::new("Amazing Grace");
+        song.lyrics = "Amazing grace".into();
+        song.chords = "G       C\nAmazing grace".into();
+        let saved = db.songs().save(&song).unwrap();
+        assert_eq!(
+            db.songs().get(saved.id).unwrap().unwrap().chords,
+            song.chords
+        );
+        assert_eq!(db.songs().all().unwrap()[0].chords, song.chords);
     }
 }

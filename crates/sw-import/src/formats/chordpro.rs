@@ -13,8 +13,10 @@
 //! ```
 //!
 //! Directives give the song details and the sections; chords in square
-//! brackets are removed (Aradhana does not show chords yet).
+//! brackets are taken out of the lyrics and kept, above the words, in the
+//! song's chord sheet for the musicians.
 
+use sw_core::chords;
 use sw_core::lyrics::SectionLabel;
 
 use super::openlyrics::push_if_complete;
@@ -29,6 +31,8 @@ pub fn read(source: &str, text: &str) -> ImportReport {
     };
     let mut authors: Vec<String> = Vec::new();
     let mut lines: Vec<String> = Vec::new();
+    // The same lines with their chords, for the musicians' chord sheet.
+    let mut sheet: Vec<String> = Vec::new();
     // Counts unnamed verses, so `{sov}` blocks become Verse 1, Verse 2, …
     let mut verses = 0;
 
@@ -45,14 +49,18 @@ pub fn read(source: &str, text: &str) -> ImportReport {
                 "start_of_verse" | "sov" => {
                     verses += 1;
                     let name = named_or(value, &format!("Verse {verses}"));
-                    heading(&mut lines, &name);
+                    heading(&mut lines, &mut sheet, &name);
                 }
-                "start_of_chorus" | "soc" => heading(&mut lines, &named_or(value, "Chorus")),
-                "start_of_bridge" | "sob" => heading(&mut lines, &named_or(value, "Bridge")),
+                "start_of_chorus" | "soc" => {
+                    heading(&mut lines, &mut sheet, &named_or(value, "Chorus"))
+                }
+                "start_of_bridge" | "sob" => {
+                    heading(&mut lines, &mut sheet, &named_or(value, "Bridge"))
+                }
                 "comment" | "c" | "comment_italic" | "ci" | "comment_box" | "cb" => {
                     // A comment that names a section ("{c: Verse 2}") starts one.
                     if let Some(label) = SectionLabel::parse_heading(value) {
-                        heading(&mut lines, &label.name);
+                        heading(&mut lines, &mut sheet, &label.name);
                     }
                 }
                 _ => {}
@@ -60,6 +68,13 @@ pub fn read(source: &str, text: &str) -> ImportReport {
             continue;
         }
         let words = strip_chords(line);
+        if line.is_empty() {
+            if sheet.last().is_some_and(|last| !last.is_empty()) {
+                sheet.push(String::new());
+            }
+        } else {
+            sheet.push(line.to_owned());
+        }
         if words.is_empty() {
             if lines
                 .last()
@@ -74,6 +89,10 @@ pub fn read(source: &str, text: &str) -> ImportReport {
 
     song.author = authors.join(", ");
     song.lyrics = lines.join("\n").trim().to_owned();
+    let sheet = sheet.join("\n");
+    if chords::has_chords(&sheet) {
+        song.chords = chords::normalize(&sheet);
+    }
     push_if_complete(&mut report, song);
     report
 }
@@ -94,7 +113,12 @@ fn named_or(value: &str, fallback: &str) -> String {
 }
 
 /// Starts a section: a blank line (if needed) and a `[Name]` tag.
-fn heading(lines: &mut Vec<String>, name: &str) {
+fn heading(lines: &mut Vec<String>, sheet: &mut Vec<String>, name: &str) {
+    push_heading(lines, name);
+    push_heading(sheet, name);
+}
+
+fn push_heading(lines: &mut Vec<String>, name: &str) {
     while lines.last().is_some_and(String::is_empty) {
         lines.pop();
     }
@@ -136,5 +160,16 @@ mod tests {
             song.lyrics,
             "[Verse 1]\nAmazing grace how sweet the sound\nThat saved a wretch\n\nI once was lost\n\n[Chorus]\nMy chains are gone\n\n[Verse 2]\nTwas grace"
         );
+        // The chords are kept for the musicians, above their words.
+        assert!(song.chords.starts_with(
+            "[Verse 1]\nG       C         G\nAmazing grace how sweet the sound\n     D\nThat saved a wretch"
+        ));
+        assert!(song.chords.contains("[Chorus]\nMy chains are gone"));
+    }
+
+    #[test]
+    fn a_song_without_chords_has_no_chord_sheet() {
+        let report = read("plain.cho", "{title: Plain}\nJust words\nAnd more words\n");
+        assert_eq!(report.songs[0].chords, "");
     }
 }

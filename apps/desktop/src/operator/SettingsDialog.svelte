@@ -175,6 +175,10 @@
             <input type="checkbox" bind:checked={settings.stage.showNext}>
             {t("settings.showNext")}
           </label>
+          <label class="option">
+            <input type="checkbox" bind:checked={settings.stage.showChords}>
+            {t("settings.showChords")}
+          </label>
           <label class="field narrow">
             {t("settings.textSize")}
             <select bind:value={settings.stage.textScale}>

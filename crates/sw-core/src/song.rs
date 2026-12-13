@@ -37,6 +37,11 @@ pub struct Song {
     /// letters (நன்றி → "Nandri"). See [`crate::transliterate`].
     #[serde(default)]
     pub transliteration: Transliteration,
+    /// The chord sheet for the musicians: chords above the words, as
+    /// printed. Shown only on the stage display, never on the screens.
+    /// Empty when the song has none. See [`crate::chords`].
+    #[serde(default)]
+    pub chords: String,
     /// When the song was first saved.
     #[ts(type = "number")]
     pub created_at: Timestamp,
@@ -58,6 +63,7 @@ impl Song {
             arrangement: String::new(),
             theme_id: None,
             transliteration: Transliteration::Off,
+            chords: String::new(),
             created_at: 0,
             updated_at: 0,
         }

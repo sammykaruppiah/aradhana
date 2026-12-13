@@ -38,6 +38,7 @@ import type {
   RenderFrame,
   ScheduleFileStatus,
   ScriptureOptions,
+  SheetLine,
   SlideDeck,
   Song,
   SongSummary,
@@ -163,6 +164,14 @@ export const songPresentation = (song: Song) => invoke<Presentation>("song_prese
  */
 export const tidyPastedLyrics = (text: string) =>
   invoke<ImportedSong>("song_tidy_pasted", { text });
+
+/** A chord sheet moved up (or down, when negative) by that many semitones. */
+export const transposeChords = (sheet: string, steps: number) =>
+  invoke<string>("chords_transpose", { sheet, steps });
+
+/** The part of a chord sheet for one section of a song ("Verse 2"), or null. */
+export const chordsFor = (sheet: string, section: string) =>
+  invoke<SheetLine[] | null>("chords_part", { sheet, section });
 
 /** Lyrics with their lines in the scripts of India written in English letters. */
 export const transliterateLyrics = (lyrics: string, mode: Transliteration) =>
@@ -566,6 +575,7 @@ export function newSong(): Song {
     arrangement: "",
     themeId: null,
     transliteration: "off",
+    chords: "",
     createdAt: 0,
     updatedAt: 0,
   };

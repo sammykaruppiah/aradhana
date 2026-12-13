@@ -17,7 +17,13 @@
   import { remote } from "../lib/remote.svelte.ts";
 
   let now = $state(serviceNow());
-  let options: StageOptions = $state({ showClock: true, showNext: true, textScale: 100 });
+  // Chords are shown on the computer's stage display only, not yet here.
+  let options: StageOptions = $state({
+    showClock: true,
+    showNext: true,
+    textScale: 100,
+    showChords: false,
+  });
 
   const live = $derived(remote.live);
   const slides = $derived(live?.presentation.slides ?? []);

@@ -23,6 +23,7 @@
 //!   of even length.
 
 use crate::ImportedSong;
+use sw_core::chords::{self, is_chord, is_chord_line};
 use sw_core::lyrics::{SectionKind, SectionLabel};
 
 /// The most lines on one slide: a longer verse is split in even parts.
@@ -46,6 +47,11 @@ pub fn tidy(text: &str) -> ImportedSong {
         .map(|line| title_from_line(line))
         .unwrap_or_default();
     let (lyrics, arrangement) = write(&sections, &order);
+    let chords = if details.chords {
+        chord_sheet(&details.sheet)
+    } else {
+        String::new()
+    };
 
     ImportedSong {
         title: if details.title.is_empty() {
@@ -58,8 +64,22 @@ pub fn tidy(text: &str) -> ImportedSong {
         ccli_number: details.ccli,
         lyrics,
         arrangement,
+        chords,
         source: String::new(),
     }
+}
+
+/// The pasted lines kept for the chord sheet, set out with the chords
+/// above the words, without runs of blank lines.
+fn chord_sheet(lines: &[String]) -> String {
+    let mut kept: Vec<&str> = Vec::new();
+    for line in lines {
+        if line.trim().is_empty() && kept.last().is_none_or(|last| last.trim().is_empty()) {
+            continue;
+        }
+        kept.push(line);
+    }
+    chords::normalize(&kept.join("\n"))
 }
 
 /// Song details found among the lines.
@@ -69,6 +89,11 @@ struct Details {
     author: String,
     copyright: String,
     ccli: String,
+    /// The lines as pasted, spacing kept, for the chord sheet: everything
+    /// but the song's details.
+    sheet: Vec<String>,
+    /// Whether the paste had chords in it.
+    chords: bool,
 }
 
 /// One line, once read.
@@ -86,6 +111,7 @@ enum Line {
 fn read_lines(text: &str, details: &mut Details) -> Vec<Line> {
     let text = clean_chars(text);
     let raw: Vec<String> = text.lines().map(collapse_spaces).collect();
+    let originals: Vec<&str> = text.lines().map(str::trim_end).collect();
     let last_text = raw.iter().rposition(|line| !line.is_empty());
 
     let mut out: Vec<Line> = Vec::new();
@@ -98,10 +124,19 @@ fn read_lines(text: &str, details: &mut Details) -> Vec<Line> {
         let line = line.trim();
         if line.is_empty() {
             out.push(Line::Blank);
+            details.sheet.push(String::new());
             continue;
         }
-        if take_detail(line, seen_text, details) || is_chord_line(line) {
+        if take_detail(line, seen_text, details) {
             continue;
+        }
+        details.sheet.push(originals[index].to_owned());
+        if is_chord_line(line) {
+            details.chords = true;
+            continue;
+        }
+        if strip_inline_chords(line) != collapse_spaces(line) {
+            details.chords = true;
         }
         let line = strip_inline_chords(line);
         if let Some((label, _)) = heading(&line) {
@@ -501,49 +536,6 @@ fn title_before_lyrics(line: &str) -> Option<String> {
             .trim_matches('”')
             .to_owned()
     })
-}
-
-/// A line of nothing but chords, as in a chord sheet: "G   D/F#  Em  C".
-fn is_chord_line(line: &str) -> bool {
-    let tokens: Vec<&str> = line
-        .split_whitespace()
-        .filter(|token| !matches!(*token, "|" | "-" | "/" | "||" | "N.C." | "NC"))
-        .collect();
-    let long = tokens.iter().any(|token| token.chars().count() > 1);
-    !tokens.is_empty() && (tokens.len() > 1 || long) && tokens.iter().all(|t| is_chord(t))
-}
-
-/// A chord name: C, F#m7, Bbmaj7, Dsus4, G/B, Am7(add9)…
-fn is_chord(token: &str) -> bool {
-    let token = token.trim_matches(|c| c == '(' || c == ')' || c == '|');
-    let (chord, bass) = token.split_once('/').unwrap_or((token, ""));
-    let note = |text: &str| -> Option<usize> {
-        let mut chars = text.chars();
-        if !matches!(chars.next(), Some('A'..='G')) {
-            return None;
-        }
-        Some(match chars.next() {
-            Some('#' | 'b') => 2,
-            Some('♯' | '♭') => 1 + '♯'.len_utf8(),
-            _ => 1,
-        })
-    };
-    let Some(root) = note(chord) else {
-        return false;
-    };
-    if !bass.is_empty() && note(bass) != Some(bass.len()) {
-        return false;
-    }
-    let mut rest = &chord[root..];
-    for quality in [
-        "maj", "min", "sus", "dim", "aug", "add", "m", "M", "°", "ø", "+", "-",
-    ] {
-        while let Some(after) = rest.strip_prefix(quality) {
-            rest = after.trim_start_matches(|c: char| c.is_ascii_digit());
-        }
-    }
-    let rest = rest.trim_start_matches(|c: char| c.is_ascii_digit() || "()#b".contains(c));
-    rest.is_empty()
 }
 
 /// Chords in square brackets inside a line ("Amazing [G]grace") go.
@@ -1325,12 +1317,20 @@ mod tests {
     }
 
     #[test]
-    fn chord_sheets_lose_their_chords() {
-        let pasted = "Verse 1\nG          D/F#      Em\nAmazing grace how sweet the sound\n    C        G\nThat saved a [D]wretch like me";
+    fn chord_sheets_keep_their_chords_apart_from_the_lyrics() {
+        let pasted = "Title: Amazing Grace\n\nVerse 1\nG          D/F#      Em\nAmazing grace how sweet the sound\n    C        G\nThat saved a [D]wretch like me";
+        let song = tidy(pasted);
         assert_eq!(
-            tidy(pasted).lyrics,
+            song.lyrics,
             "[Verse 1]\nAmazing grace how sweet the sound\nThat saved a wretch like me"
         );
+        // The chords stay, spacing and all, for the musicians; the song's
+        // details do not.
+        assert_eq!(
+            song.chords,
+            "Verse 1\nG          D/F#      Em\nAmazing grace how sweet the sound\n    C        G\n             D\nThat saved a wretch like me"
+        );
+        assert_eq!(tidy("Amazing grace\nHow sweet").chords, "");
         assert!(is_chord_line("Am7  Bbmaj7  Dsus4  C/G"));
         assert!(!is_chord_line("Am I a soldier"));
         assert!(!is_chord_line("A"));

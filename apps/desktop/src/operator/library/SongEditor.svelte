@@ -30,6 +30,7 @@
     songPresentation,
     tidyPastedLyrics,
     transliterateLyrics,
+    transposeChords,
   } from "../../lib/api.ts";
   import { assistant } from "../../lib/assistant.svelte.ts";
   import { engine } from "../../lib/engine.svelte.ts";
@@ -75,8 +76,8 @@
   const hasIndianScript = $derived(/[\u0900-\u0D7F]/.test(draft.lyrics));
 
   /** The lyrics and order before Set Out as Slides, for Undo. */
-  let beforeSetOut: { lyrics: string; arrangement: string } | null = $state(
-    untrack(() => (pasted ? { lyrics: pasted, arrangement: "" } : null)),
+  let beforeSetOut: { lyrics: string; arrangement: string; chords: string } | null = $state(
+    untrack(() => (pasted ? { lyrics: pasted, arrangement: "", chords: "" } : null)),
   );
 
   let titleInput: HTMLInputElement;
@@ -94,8 +95,10 @@
     error = null;
     try {
       const tidied = await tidyPastedLyrics(text);
-      beforeSetOut = { lyrics: text, arrangement: draft.arrangement };
+      beforeSetOut = { lyrics: text, arrangement: draft.arrangement, chords: draft.chords };
       draft.lyrics = tidied.lyrics;
+      // Chords in the paste go to the chord sheet, not the screens.
+      draft.chords = tidied.chords || draft.chords;
       draft.arrangement = replacesOrder
         ? tidied.arrangement
         : tidied.arrangement || draft.arrangement;
@@ -112,6 +115,7 @@
     if (beforeSetOut === null) return;
     draft.lyrics = beforeSetOut.lyrics;
     draft.arrangement = beforeSetOut.arrangement;
+    draft.chords = beforeSetOut.chords;
     beforeSetOut = null;
   }
 
@@ -141,6 +145,16 @@
     }, PREVIEW_DELAY_MS);
     return () => clearTimeout(timer);
   });
+
+  /** Moves every chord in the chord sheet up or down a semitone. */
+  async function transpose(steps: number) {
+    error = null;
+    try {
+      draft.chords = await transposeChords(draft.chords, steps);
+    } catch (failure) {
+      error = String(failure);
+    }
+  }
 
   /** Tidy Lyrics: sets out the lyrics in sections, and fills in any song
    *  details found in them that are still empty. */
@@ -339,6 +353,25 @@
           {/each}
         </select>
       </label>
+      <details class="chords wide" open={draft.chords.trim() !== ""}>
+        <summary>{t("song.chords")}</summary>
+        <p>{t("song.chordsHelp")}</p>
+        <textarea
+          bind:value={draft.chords}
+          aria-label={t("song.chords")}
+          placeholder={"G         D/F#      Em\nAmazing grace how sweet the sound"}
+          spellcheck="false"
+        ></textarea>
+        <div class="transpose">
+          <span>{t("song.transpose")}</span>
+          <Button disabled={!draft.chords.trim()} onclick={() => transpose(-1)}>
+            {t("song.transposeDown")}
+          </Button>
+          <Button disabled={!draft.chords.trim()} onclick={() => transpose(1)}>
+            {t("song.transposeUp")}
+          </Button>
+        </div>
+      </details>
     </div>
 
     <aside class="slides" aria-label={t("song.slidePreview")}>
@@ -454,6 +487,34 @@
     margin: 0;
     color: var(--sw-text-faint);
     font-size: var(--sw-font-size-small);
+  }
+
+  .chords {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sw-space-1);
+  }
+
+  .chords summary {
+    cursor: pointer;
+  }
+
+  .chords p {
+    margin: 0;
+    color: var(--sw-text-faint);
+    font-size: var(--sw-font-size-small);
+  }
+
+  .chords textarea {
+    min-height: 160px;
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  .transpose {
+    display: flex;
+    align-items: center;
+    gap: var(--sw-space-1);
   }
 
   .slides {

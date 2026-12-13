@@ -83,6 +83,20 @@ pub fn song_transliterate(lyrics: String, mode: Transliteration) -> String {
     sw_core::transliterate::apply(&lyrics, mode)
 }
 
+/// A chord sheet moved up or down by `steps` semitones (see
+/// `sw_core::chords`). Only the lines of chords change.
+#[tauri::command]
+pub fn chords_transpose(sheet: String, steps: i32) -> String {
+    sw_core::chords::transpose(&sheet, steps)
+}
+
+/// The part of a chord sheet for one section of a song, for the stage
+/// display (see `sw_core::chords::part`).
+#[tauri::command]
+pub fn chords_part(sheet: String, section: String) -> Option<Vec<sw_core::chords::SheetLine>> {
+    sw_core::chords::part(&sheet, &section)
+}
+
 /// Sets out lyrics copied from a web page as a song: section names, slides,
 /// and the details found in the text (see `sw_import::paste`).
 #[tauri::command]
