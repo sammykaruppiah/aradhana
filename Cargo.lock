@@ -4674,6 +4674,7 @@ dependencies = [
  "sw-bible",
  "sw-core",
  "sw-rtf",
+ "tempfile",
  "thiserror 2.0.21",
 ]
 

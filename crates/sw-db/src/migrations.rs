@@ -33,6 +33,17 @@ pub fn check_known(conn: &Connection) -> Result<(), DbError> {
     }
 }
 
+/// Whether opening `conn` would upgrade it: its schema is older than this
+/// Aradhana's. A new, empty file is not behind (there is nothing to keep).
+pub fn behind(conn: &Connection) -> Result<bool, DbError> {
+    let latest = migrations().pending_migrations(conn)?;
+    match migrations().current_version(conn)? {
+        SchemaVersion::NoneSet => Ok(false),
+        SchemaVersion::Outside(_) => Ok(false),
+        SchemaVersion::Inside(_) => Ok(latest > 0),
+    }
+}
+
 fn migrations() -> Migrations<'static> {
     Migrations::new(vec![
         M::up(include_str!("../migrations/0001_songs.sql")),

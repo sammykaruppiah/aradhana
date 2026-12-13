@@ -14,6 +14,7 @@
 //! (see the SQL files in `migrations/`).
 
 mod aradhana;
+pub mod backup;
 mod bibles;
 mod error;
 mod fts;
