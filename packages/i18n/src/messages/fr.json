@@ -915,6 +915,7 @@
   "song.setOutHint": "",
   "song.setOutDone": "",
   "songs.confirmDelete": "Supprimer « {title} » ?",
+  "songs.deleted": "« {title} » supprimé.",
   "songs.empty": "Votre bibliothèque est vide. Ajoutez un chant avec « Nouveau chant ».",
   "songs.keep": "Garder",
   "songs.list": "Chants",

@@ -35,8 +35,6 @@
   import { packs } from "../lib/packs.svelte.ts";
   import { panels } from "../lib/panels.svelte.ts";
   import { remote } from "../lib/remote.svelte.ts";
-  import { removedItem } from "../lib/removed-item.svelte.ts";
-  import { itemTitle } from "../lib/schedule.ts";
   import { scheduleFile } from "../lib/schedule-file.svelte.ts";
   import {
     commandForKey,
@@ -45,6 +43,7 @@
     SectionJumper,
   } from "../lib/shortcuts.ts";
   import { connectTroubleshooting } from "../lib/troubleshooting.ts";
+  import { undo } from "../lib/undo.svelte.ts";
   import { updates } from "../lib/updates.svelte.ts";
   import AboutDialog from "./AboutDialog.svelte";
   import AudioPlayer from "./AudioPlayer.svelte";
@@ -293,10 +292,10 @@
       <div class="error" role="alert">{engine.error}</div>
     {/if}
 
-    {#if removedItem.last}
+    {#if undo.offer}
       <div class="undo" role="status">
-        <span>{t("schedule.removed", { title: itemTitle(removedItem.last.item) })}</span>
-        <Button variant="primary" onclick={() => removedItem.undo()}>{t("common.undo")}</Button>
+        <span>{undo.offer.message}</span>
+        <Button variant="primary" onclick={() => undo.run()}>{t("common.undo")}</Button>
       </div>
     {/if}
   </div>

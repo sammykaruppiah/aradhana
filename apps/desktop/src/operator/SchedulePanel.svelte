@@ -47,7 +47,7 @@
   import { t } from "../lib/i18n/i18n.svelte.ts";
   import { library } from "../lib/library.svelte.ts";
   import { media } from "../lib/media.svelte.ts";
-  import { removedItem } from "../lib/removed-item.svelte.ts";
+  import { removeScheduleItem } from "../lib/removed-item.svelte.ts";
   import { canHoldSlides, itemKind, itemTitle } from "../lib/schedule.ts";
   import { scheduleFile } from "../lib/schedule-file.svelte.ts";
   import ItemLookEditor from "./ItemLookEditor.svelte";
@@ -151,7 +151,7 @@
 
   /** Removes an item; the operator can put it back for a few seconds. */
   function remove(item: ScheduleItem) {
-    removedItem.remove(item);
+    removeScheduleItem(item);
   }
 
   /**

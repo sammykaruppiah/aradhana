@@ -151,6 +151,9 @@ export const saveSong = (song: Song) => invoke<Song>("song_save", { song });
 /** Deletes a song. */
 export const deleteSong = (id: string) => invoke<boolean>("song_delete", { id });
 
+/** Brings back a song just deleted (Undo). */
+export const restoreSong = (id: string) => invoke<boolean>("song_restore", { id });
+
 /** Splits a (possibly unsaved) song into slides, for the editor's preview. */
 export const songPresentation = (song: Song) => invoke<Presentation>("song_presentation", { song });
 

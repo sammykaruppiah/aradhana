@@ -55,6 +55,14 @@ pub fn song_delete(app: AppHandle, state: State<'_, AppState>, id: Id) -> AppRes
     Ok(deleted)
 }
 
+/// Brings back a song just deleted (Undo).
+#[tauri::command]
+pub fn song_restore(app: AppHandle, state: State<'_, AppState>, id: Id) -> AppResult<bool> {
+    let restored = state.database().songs().restore(id)?;
+    crate::remote::share(&app, SONGS_EVENT, ());
+    Ok(restored)
+}
+
 /// Builds the slides for a (possibly unsaved) song, so the editor can show
 /// how the lyrics will be split while the operator types.
 #[tauri::command]

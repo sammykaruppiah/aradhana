@@ -226,6 +226,22 @@ impl<'db> Songs<'db> {
     }
 }
 
+impl Songs<'_> {
+    /// Brings back a deleted song (Aradhana: Undo after Delete). Returns
+    /// `false` if there is no such deleted song.
+    pub fn restore(&self, id: Id) -> Result<bool, DbError> {
+        let changed = self
+            .conn
+            .prepare_cached(
+                "UPDATE songs SET deleted_at = NULL, updated_at = ?2
+                 WHERE id = ?1 AND deleted_at IS NOT NULL",
+            )?
+            .execute(params![id.to_string(), time::now()])?;
+        crate::latin_index::update(self.conn, &id.to_string())?;
+        Ok(changed > 0)
+    }
+}
+
 /// Reads a full [`Song`] from a row selected with the columns in `get`.
 fn read_song(row: &Row<'_>) -> rusqlite::Result<Song> {
     Ok(Song {
@@ -503,5 +519,13 @@ mod tests {
         restored.id = grace;
         songs.save(&restored).unwrap();
         assert!(songs.get(grace).unwrap().is_some());
+
+        // Undo after Delete: the song comes back as it was.
+        let before = songs.get(grace).unwrap().unwrap();
+        songs.delete(grace).unwrap();
+        assert!(songs.restore(grace).unwrap());
+        assert!(!songs.restore(grace).unwrap(), "not deleted any more");
+        assert_eq!(songs.get(grace).unwrap().unwrap().lyrics, before.lyrics);
+        assert_eq!(songs.search("amazing").unwrap().len(), 1);
     }
 }

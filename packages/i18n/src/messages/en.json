@@ -915,6 +915,7 @@
   "song.setOutHint": "Tidies lyrics copied from a website: removes the site's own text, names the verses and chorus, and splits long verses into slides.",
   "song.setOutDone": "Set out as slides. Check the slides on the right; Undo gives back the text as it was.",
   "songs.confirmDelete": "Delete “{title}”?",
+  "songs.deleted": "Deleted “{title}”.",
   "songs.empty": "Your library is empty. Add a song with “New Song”.",
   "songs.keep": "Keep",
   "songs.list": "Songs",

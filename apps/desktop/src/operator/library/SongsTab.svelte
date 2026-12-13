@@ -21,6 +21,7 @@
     deleteSong,
     getSong,
     newSong,
+    restoreSong,
     searchSongs,
     showSongInPreview,
     tidyPastedLyrics,
@@ -34,6 +35,7 @@
   import { library } from "../../lib/library.svelte.ts";
   import { link } from "../../lib/link.svelte.ts";
   import { withModifier } from "../../lib/platform.ts";
+  import { undo } from "../../lib/undo.svelte.ts";
   import SongEditor from "./SongEditor.svelte";
 
   /** Wait this long after the last keystroke before searching, in milliseconds. */
@@ -143,9 +145,19 @@
   async function remove() {
     if (!selectedId) return;
     confirmingDelete = false;
+    const id = selectedId;
+    const title = results.find((song) => song.id === id)?.title ?? "";
     try {
-      await deleteSong(selectedId);
+      await deleteSong(id);
       await refresh();
+      undo.show(t("songs.deleted", { title }), async () => {
+        try {
+          await restoreSong(id);
+          await refresh();
+        } catch (error) {
+          engine.showError(error);
+        }
+      });
     } catch (error) {
       engine.showError(error);
     }

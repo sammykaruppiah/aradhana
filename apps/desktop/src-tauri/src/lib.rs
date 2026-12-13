@@ -199,6 +199,7 @@ pub fn run() {
             commands::songs::song_get,
             commands::songs::song_save,
             commands::songs::song_delete,
+            commands::songs::song_restore,
             commands::songs::song_presentation,
             commands::songs::song_transliterate,
             commands::songs::song_tidy_pasted,

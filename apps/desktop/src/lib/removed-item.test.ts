@@ -17,40 +17,44 @@ vi.mock("./engine.svelte.ts", () => ({
     },
   },
 }));
+vi.mock("./i18n/i18n.svelte.ts", () => ({ t: (key: string) => key }));
+vi.mock("./schedule.ts", () => ({ itemTitle: (item: { id: string }) => item.id }));
 
-const { removedItem, UNDO_MS } = await import("./removed-item.svelte.ts");
+const { removeScheduleItem } = await import("./removed-item.svelte.ts");
+const { undo, UNDO_MS } = await import("./undo.svelte.ts");
 const item = (id: string) => ({ id }) as never;
 
 beforeEach(() => {
   vi.useFakeTimers();
   sent.length = 0;
   schedule.items = [{ id: "a" }, { id: "b" }, { id: "c" }];
-  removedItem.forget();
+  undo.forget();
 });
 
 describe("undoing a removal", () => {
-  it("puts the item back in its place", () => {
-    removedItem.remove(item("b"));
-    removedItem.undo();
+  it("puts the item back in its place", async () => {
+    removeScheduleItem(item("b"));
+    expect(undo.offer?.message).toBe("schedule.removed");
+    await undo.run();
     expect(sent).toEqual([
       { type: "removeScheduleItem", id: "b", index: undefined },
       { type: "addScheduleItem", id: "b", index: 1 },
     ]);
-    expect(removedItem.last).toBeNull();
+    expect(undo.offer).toBeNull();
   });
 
-  it("is only offered for a while", () => {
-    removedItem.remove(item("a"));
+  it("is only offered for a while", async () => {
+    removeScheduleItem(item("a"));
     vi.advanceTimersByTime(UNDO_MS + 1);
-    expect(removedItem.last).toBeNull();
-    removedItem.undo();
+    expect(undo.offer).toBeNull();
+    await undo.run();
     expect(sent).toHaveLength(1);
   });
 
-  it("does not add it twice if it is already back", () => {
-    removedItem.remove(item("c"));
+  it("does not add it twice if it is already back", async () => {
+    removeScheduleItem(item("c"));
     schedule.items.push({ id: "c" });
-    removedItem.undo();
+    await undo.run();
     expect(sent).toHaveLength(1);
   });
 });
