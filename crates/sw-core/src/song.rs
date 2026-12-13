@@ -6,6 +6,7 @@ use ts_rs::TS;
 use crate::id::Id;
 use crate::lyrics::{self, Section};
 use crate::time::Timestamp;
+use crate::transliterate::{self, Transliteration};
 
 /// A song in the library.
 ///
@@ -32,6 +33,10 @@ pub struct Song {
     /// The song's own theme, if it should not use the default song theme.
     #[serde(default)]
     pub theme_id: Option<Id>,
+    /// Whether lines in the scripts of India are also shown in English
+    /// letters (நன்றி → "Nandri"). See [`crate::transliterate`].
+    #[serde(default)]
+    pub transliteration: Transliteration,
     /// When the song was first saved.
     #[ts(type = "number")]
     pub created_at: Timestamp,
@@ -52,6 +57,7 @@ impl Song {
             lyrics: String::new(),
             arrangement: String::new(),
             theme_id: None,
+            transliteration: Transliteration::Off,
             created_at: 0,
             updated_at: 0,
         }
@@ -63,6 +69,19 @@ impl Song {
         let sections = lyrics::parse_sections(&self.lyrics);
         let arrangement = lyrics::parse_arrangement(&self.arrangement);
         lyrics::arrange(&sections, &arrangement)
+    }
+
+    /// The sections as they are shown on slides: in display order, with
+    /// lines in the scripts of India also (or only) in English letters when
+    /// the song's [`transliteration`](Self::transliteration) asks for it.
+    pub fn display_sections(&self) -> Vec<Section> {
+        let mut sections = self.ordered_sections();
+        if self.transliteration != Transliteration::Off {
+            for section in &mut sections {
+                section.text = transliterate::apply(&section.text, self.transliteration);
+            }
+        }
+        sections
     }
 
     /// The footer line shown under the lyrics: copyright and CCLI number.
@@ -110,6 +129,23 @@ mod tests {
         song.author = "John Newton".into();
         song.ccli_number = "22025".into();
         assert_eq!(song.footer().unwrap(), "John Newton · CCLI Song # 22025");
+    }
+
+    #[test]
+    fn indian_lines_can_also_show_in_english_letters() {
+        let mut song = Song::new("Nandri");
+        song.lyrics = "[Chorus]\nநன்றி நன்றி\nThank you Lord".into();
+        assert_eq!(song.display_sections()[0].text, "நன்றி நன்றி\nThank you Lord");
+        song.transliteration = Transliteration::Below;
+        assert_eq!(
+            song.display_sections()[0].text,
+            "நன்றி நன்றி\nNandri nandri\nThank you Lord"
+        );
+        song.transliteration = Transliteration::Instead;
+        assert_eq!(
+            song.display_sections()[0].text,
+            "Nandri nandri\nThank you Lord"
+        );
     }
 
     #[test]

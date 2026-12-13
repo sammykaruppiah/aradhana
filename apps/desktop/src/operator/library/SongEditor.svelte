@@ -5,16 +5,20 @@
 
   ⌘/Ctrl+S saves, Escape cancels.
 
+  Lyrics in the scripts of India can also be shown in English letters
+  (நன்றி as "Nandri"): under each line, or instead of it. Copy into Lyrics
+  writes them into the lyrics, so the spelling can be corrected by hand.
+
   With the assistant on, Tidy Lyrics sets out pasted lyrics in sections
   (with Undo), and Translate makes a new song in another language from
   this one, as a draft to correct; the original song is not changed.
 -->
 <script lang="ts">
-  import type { Presentation, Song, TranslateTo } from "@simpleworship/protocol";
+  import type { Presentation, Song, TranslateTo, Transliteration } from "@simpleworship/protocol";
   import { ScaledCanvas, SlideView } from "@simpleworship/renderer";
   import { Button, Dialog } from "@simpleworship/ui";
   import { untrack } from "svelte";
-  import { newSong, saveSong, songPresentation } from "../../lib/api.ts";
+  import { newSong, saveSong, songPresentation, transliterateLyrics } from "../../lib/api.ts";
   import { assistant } from "../../lib/assistant.svelte.ts";
   import { engine } from "../../lib/engine.svelte.ts";
   import { frameAt } from "../../lib/frames.ts";
@@ -47,6 +51,11 @@
   let beforeTidy: string | null = $state(null);
   /** The song this one was translated from, if it was. */
   let translatedFrom: string | null = $state(null);
+
+  /** The lyrics before Copy into Lyrics, for Undo. */
+  let beforeCopy: string | null = $state(null);
+  /** Whether the lyrics have any letters of the scripts of India. */
+  const hasIndianScript = $derived(/[\u0900-\u0D7F]/.test(draft.lyrics));
 
   let titleInput: HTMLInputElement;
 
@@ -112,6 +121,28 @@
     } catch (failure) {
       error = String(failure);
     }
+  }
+
+  /** Copy into Lyrics: writes the English letters into the lyrics (under
+   *  each line, or instead of it, as chosen; under each line if Off), and
+   *  turns the automatic English letters off, as they are now in the text. */
+  async function copyTransliteration() {
+    error = null;
+    const mode: Transliteration = draft.transliteration === "off" ? "below" : draft.transliteration;
+    try {
+      const written = await transliterateLyrics(draft.lyrics, mode);
+      beforeCopy = draft.lyrics;
+      draft.lyrics = written;
+      draft.transliteration = "off";
+    } catch (failure) {
+      error = String(failure);
+    }
+  }
+
+  function undoCopy() {
+    if (beforeCopy === null) return;
+    draft.lyrics = beforeCopy;
+    beforeCopy = null;
   }
 
   async function save() {
@@ -196,6 +227,25 @@
           </div>
         {/if}
       </div>
+      {#if hasIndianScript || beforeCopy !== null}
+        <div class="letters wide">
+          <label>
+            {t("song.transliteration")}
+            <select bind:value={draft.transliteration}>
+              <option value="off">{t("song.transliterationOff")}</option>
+              <option value="below">{t("song.transliterationBelow")}</option>
+              <option value="instead">{t("song.transliterationInstead")}</option>
+            </select>
+          </label>
+          <p>{t("song.transliterationHelp")}</p>
+          {#if beforeCopy !== null}
+            <Button onclick={undoCopy}>{t("common.undo")}</Button>
+          {/if}
+          <Button disabled={!hasIndianScript} onclick={copyTransliteration}>
+            {t("song.transliterationCopy")}
+          </Button>
+        </div>
+      {/if}
       <label>
         {t("song.order")}
         <input bind:value={draft.arrangement} placeholder="V1 C V2 C B C">
@@ -249,7 +299,7 @@
   .form {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    grid-template-rows: repeat(3, auto) 1fr repeat(2, auto);
+    grid-template-rows: repeat(3, auto) 1fr repeat(3, auto);
     gap: var(--sw-space-3);
     min-height: 0;
   }
@@ -294,6 +344,23 @@
     display: flex;
     flex: none;
     gap: var(--sw-space-1);
+  }
+
+  .letters {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--sw-space-2);
+  }
+
+  .letters label {
+    flex: none;
+  }
+
+  .letters p {
+    flex: 1;
+    margin: 0;
+    color: var(--sw-text-faint);
+    font-size: var(--sw-font-size-small);
   }
 
   .slides {

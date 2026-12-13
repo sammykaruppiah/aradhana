@@ -1,7 +1,9 @@
 //! The song library.
 
 use sw_core::themes::ContentKind;
-use sw_core::{Command, Id, ItemLook, Presentation, SlideOptions, Song, SongSummary};
+use sw_core::{
+    Command, Id, ItemLook, Presentation, SlideOptions, Song, SongSummary, Transliteration,
+};
 use tauri::{AppHandle, State};
 
 use crate::commands::engine::dispatch;
@@ -62,6 +64,15 @@ pub fn song_presentation(state: State<'_, AppState>, song: Song) -> Presentation
         .themes()
         .resolve(ContentKind::Song, song.theme_id, &ItemLook::default());
     Presentation::from_song(&song, look, SlideOptions::default())
+}
+
+/// Lyrics with their lines in the scripts of India written out in English
+/// letters, for the song editor's "Copy into lyrics": the operator can then
+/// correct the spelling by hand. Section tags and English lines stay as
+/// they are.
+#[tauri::command]
+pub fn song_transliterate(lyrics: String, mode: Transliteration) -> String {
+    sw_core::transliterate::apply(&lyrics, mode)
 }
 
 /// Loads a song from the library into the preview pane.

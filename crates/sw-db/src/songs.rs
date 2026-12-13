@@ -80,7 +80,7 @@ impl<'db> Songs<'db> {
     pub fn get(&self, id: Id) -> Result<Option<Song>, DbError> {
         let mut statement = self.conn.prepare_cached(
             "SELECT id, title, author, copyright, ccli_number, lyrics, arrangement,
-                    created_at, updated_at, theme_id
+                    created_at, updated_at, theme_id, transliteration
              FROM songs
              WHERE id = ?1 AND deleted_at IS NULL",
         )?;
@@ -105,8 +105,9 @@ impl<'db> Songs<'db> {
         self.conn
             .prepare_cached(
                 "INSERT INTO songs (id, title, author, copyright, ccli_number, lyrics,
-                                    arrangement, created_at, updated_at, theme_id)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+                                    arrangement, created_at, updated_at, theme_id,
+                                    transliteration)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)
                  ON CONFLICT (id) DO UPDATE SET
                      title = excluded.title,
                      author = excluded.author,
@@ -115,6 +116,7 @@ impl<'db> Songs<'db> {
                      lyrics = excluded.lyrics,
                      arrangement = excluded.arrangement,
                      theme_id = excluded.theme_id,
+                     transliteration = excluded.transliteration,
                      updated_at = excluded.updated_at,
                      deleted_at = NULL",
             )?
@@ -129,6 +131,7 @@ impl<'db> Songs<'db> {
                 saved.created_at,
                 saved.updated_at,
                 saved.theme_id.map(|id| id.to_string()),
+                crate::aradhana::transliteration_to_text(saved.transliteration),
             ])?;
 
         Ok(saved)
@@ -139,7 +142,7 @@ impl<'db> Songs<'db> {
     pub fn all(&self) -> Result<Vec<Song>, DbError> {
         let mut statement = self.conn.prepare_cached(
             "SELECT id, title, author, copyright, ccli_number, lyrics, arrangement,
-                    created_at, updated_at, theme_id
+                    created_at, updated_at, theme_id, transliteration
              FROM songs WHERE deleted_at IS NULL",
         )?;
         let rows = statement.query_map([], read_song)?;
@@ -185,6 +188,7 @@ fn read_song(row: &Row<'_>) -> rusqlite::Result<Song> {
         created_at: row.get(7)?,
         updated_at: row.get(8)?,
         theme_id: read_optional_id(row, 9)?,
+        transliteration: crate::aradhana::transliteration_from_text(&row.get::<_, String>(10)?),
     })
 }
 

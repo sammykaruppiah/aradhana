@@ -13,6 +13,7 @@
 //! The schema is created and upgraded automatically by [`Database::open`]
 //! (see the SQL files in `migrations/`).
 
+mod aradhana;
 mod bibles;
 mod error;
 mod fts;
@@ -65,6 +66,7 @@ impl Database {
         // connection); wait for it instead of failing straight away.
         conn.busy_timeout(std::time::Duration::from_secs(10))?;
         migrations::run(&mut conn)?;
+        aradhana::ensure_columns(&conn)?;
         let database = Self { conn };
         database.themes().add_starters()?;
         Ok(database)

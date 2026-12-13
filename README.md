@@ -74,6 +74,18 @@ themselves (`tools/gen_local_book_names.py`), so they use the publishers'
 spellings. A Bible imported from a file that doesn't say its language is
 recognised from its script.
 
+### Songs in English letters too
+
+A song written in an Indian script can be shown in English (Latin) letters
+as well, so everyone can sing along: நன்றி becomes *Nandri*, यीशु मसीह
+*Yeeshu maseeh*, എന്റെ ദൈവം *Ente daivam*. In the song editor, **English
+letters** chooses *Off*, *Under each line* or *Instead of the original*.
+It works for all nine scripts and follows how worship songs are usually
+spelled in each language (Tamil க as k or g, the silent final "a" of Hindi,
+Bengali's "o"). The spelling is made automatically and can't always be
+right, so **Copy into lyrics** writes it into the song where it can be
+corrected by hand.
+
 ### Fonts for every Indian script
 
 Noto Sans for Devanagari, Bengali/Assamese, Gurmukhi, Gujarati, Odia, Tamil,

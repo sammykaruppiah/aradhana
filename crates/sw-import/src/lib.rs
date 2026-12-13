@@ -66,6 +66,7 @@ impl ImportedSong {
             lyrics: self.lyrics,
             arrangement: self.arrangement,
             theme_id: None,
+            transliteration: sw_core::Transliteration::Off,
             created_at: 0,
             updated_at: 0,
         }

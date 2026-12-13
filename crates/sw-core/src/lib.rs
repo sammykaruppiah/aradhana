@@ -36,6 +36,7 @@ pub mod takeover;
 pub mod theme;
 pub mod themes;
 pub mod time;
+pub mod transliterate;
 pub mod usage;
 
 pub use command::{Command, EngineEvent};
@@ -54,3 +55,4 @@ pub use song::{Song, SongSummary};
 pub use stream::{StreamBackdrop, StreamEntrance, StreamLook, StreamOutput, StreamSettings};
 pub use theme::{Background, MediaFit, Theme, ThemeCategory};
 pub use themes::{ItemLook, Look, ThemeDefaults, ThemeLibrary, ThemeRecord};
+pub use transliterate::Transliteration;

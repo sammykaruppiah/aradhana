@@ -46,6 +46,7 @@ import type {
   ThemeRecord,
   TransitionSettings,
   TranslationText,
+  Transliteration,
   Verse,
 } from "@simpleworship/protocol";
 import { invoke as tauriInvoke } from "@tauri-apps/api/core";
@@ -125,6 +126,10 @@ export const deleteSong = (id: string) => invoke<boolean>("song_delete", { id })
 
 /** Splits a (possibly unsaved) song into slides, for the editor's preview. */
 export const songPresentation = (song: Song) => invoke<Presentation>("song_presentation", { song });
+
+/** Lyrics with their lines in the scripts of India written in English letters. */
+export const transliterateLyrics = (lyrics: string, mode: Transliteration) =>
+  invoke<string>("song_transliterate", { lyrics, mode });
 
 /**
  * The first slide of a schedule item as the screens would draw it, for the
@@ -519,6 +524,7 @@ export function newSong(): Song {
     lyrics: "",
     arrangement: "",
     themeId: null,
+    transliteration: "off",
     createdAt: 0,
     updatedAt: 0,
   };

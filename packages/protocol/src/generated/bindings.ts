@@ -321,7 +321,8 @@ export type BookOutline = {
    */
   book: BookId;
   /**
-   * The book's English name.
+   * The book's name in the Bible's language if known ("यूहन्ना"),
+   * otherwise in English ("John").
    */
   name: string;
   /**
@@ -2232,6 +2233,11 @@ export type Song = {
    */
   themeId: Id | null;
   /**
+   * Whether lines in the scripts of India are also shown in English
+   * letters (நன்றி → "Nandri"). See [`crate::transliterate`].
+   */
+  transliteration: Transliteration;
+  /**
    * When the song was first saved.
    */
   createdAt: number;
@@ -2752,6 +2758,11 @@ export type TranslationText = {
    */
   verses: Array<Verse>;
 };
+
+/**
+ * How a song's lines in the scripts of India are shown on its slides.
+ */
+export type Transliteration = "off" | "below" | "instead";
 
 /**
  * One verse of one translation.

@@ -103,7 +103,7 @@ impl Presentation {
         Self::new(
             PresentationSource::Song { song_id: song.id },
             song.title.clone(),
-            slides::slides_from_sections(&song.ordered_sections(), options),
+            slides::slides_from_sections(&song.display_sections(), options),
             look.into(),
             song.footer(),
         )

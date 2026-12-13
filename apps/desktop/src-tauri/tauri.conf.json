@@ -112,7 +112,9 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEUxNTk4MDU2QjYxMkM5MEIKUldRTHlSSzJWb0JaNGZheWJSRVNFOGE5aHdtVWdsQ1N0TUlJcGJ3MHZ1Z1cxS1pnb0llYjBmNnEK",
-      "endpoints": ["https://github.com/samuelkaruppiahywam/aradhana/releases/latest/download/latest.json"],
+      "endpoints": [
+        "https://github.com/samuelkaruppiahywam/aradhana/releases/latest/download/latest.json"
+      ],
       "windows": {
         "installMode": "passive"
       }
