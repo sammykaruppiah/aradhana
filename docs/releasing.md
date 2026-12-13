@@ -14,7 +14,12 @@ offer the update.
 | Linux | `.AppImage`, `.deb`, `.rpm` | The `.deb` and `.rpm` pull in the GStreamer plugins for video. |
 
 Each also gets a `.sig` file, and the release gets a `latest.json`: that
-is what the app's updater reads.
+is what the app's updater reads (only when the update signing key is set).
+
+After the three builds, the **Checksums** job adds `SHA256SUMS.txt`: the
+SHA-256 of every file in the release, so anyone can check a download with
+`sha256sum -c SHA256SUMS.txt --ignore-missing` (or `Get-FileHash` on
+Windows). It runs only for tag pushes.
 
 ## One-time setup
 

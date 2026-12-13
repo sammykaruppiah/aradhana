@@ -10,6 +10,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# Reading the code is all CI needs.
+permissions:
+  contents: read
+
 env:
   CARGO_TERM_COLOR: always
 

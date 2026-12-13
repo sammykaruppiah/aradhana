@@ -92,7 +92,7 @@ jobs:
           # A config file, merged into tauri.conf.json for this build.
           config="$GITHUB_WORKSPACE/windows-signing.conf.json"
           if [ -n "$CLIENT_ID" ]; then
-            cargo install trusted-signing-cli --locked
+            cargo install trusted-signing-cli --locked --version 0.11.0
             command="trusted-signing-cli -e $ENDPOINT -a $ACCOUNT -c $PROFILE -d Aradhana %1"
             printf '{"bundle":{"windows":{"signCommand":"%s"}}}' "$command" > "$config"
             echo "Signing the Windows installers."
@@ -164,12 +164,17 @@ jobs:
       - name: Package MSIX for Microsoft Store
         if: runner.os == 'Windows'
         shell: powershell
+        # Secrets reach the script as environment variables, never pasted
+        # into its text.
         env:
           RELEASE_REF_NAME: ${{ github.ref_name }}
+          STORE_IDENTITY: ${{ secrets.MS_STORE_IDENTITY_NAME }}
+          STORE_PUBLISHER: ${{ secrets.MS_STORE_PUBLISHER_ID }}
+          STORE_PUBLISHER_NAME: ${{ secrets.MS_STORE_PUBLISHER_NAME }}
         run: |
-          $identity = if ("${{ secrets.MS_STORE_IDENTITY_NAME }}") { "${{ secrets.MS_STORE_IDENTITY_NAME }}" } else { "Aradhana" }
-          $publisher = if ("${{ secrets.MS_STORE_PUBLISHER_ID }}") { "${{ secrets.MS_STORE_PUBLISHER_ID }}" } else { "CN=Aradhana" }
-          $pubName = if ("${{ secrets.MS_STORE_PUBLISHER_NAME }}") { "${{ secrets.MS_STORE_PUBLISHER_NAME }}" } else { "Aradhana" }
+          $identity = if ($env:STORE_IDENTITY) { $env:STORE_IDENTITY } else { "Aradhana" }
+          $publisher = if ($env:STORE_PUBLISHER) { $env:STORE_PUBLISHER } else { "CN=Aradhana" }
+          $pubName = if ($env:STORE_PUBLISHER_NAME) { $env:STORE_PUBLISHER_NAME } else { "Aradhana" }
           $version = $env:RELEASE_REF_NAME -replace '^v', ''
 
           .\scripts\package-msix.ps1 `
@@ -186,3 +191,25 @@ jobs:
           name: simpleworship-store-package-${{ github.ref_name }}
           path: dist-store/*.msix
           if-no-files-found: error
+
+  # A list of SHA-256 checksums beside the installers, so anyone can check
+  # that a download is complete and unchanged:
+  #   sha256sum -c SHA256SUMS.txt --ignore-missing      (Linux, macOS)
+  #   Get-FileHash Aradhana_x.y.z_x64-setup.exe        (Windows PowerShell)
+  checksums:
+    name: Checksums
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Add SHA256SUMS.txt to the draft release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir assets && cd assets
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*' --skip-existing
+          rm -f SHA256SUMS.txt
+          sha256sum -- * > ../SHA256SUMS.txt
+          cat ../SHA256SUMS.txt
+          gh release upload "$TAG" ../SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
