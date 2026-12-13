@@ -509,6 +509,7 @@
   "library.songs": "Chants",
   "library.text": "Texte",
   "library.themes": "Thèmes",
+  "layout.resize": "Faites glisser pour redimensionner. Double-cliquez pour revenir à la taille d’origine.",
   "library.title": "Bibliothèque",
   "link.browserSourceThere": "Le lien OBS vient de l’ordinateur principal ({name}).",
   "link.connected": "connecté",

@@ -509,6 +509,7 @@
   "library.songs": "गीत",
   "library.text": "टेक्स्ट",
   "library.themes": "थीम",
+  "layout.resize": "आकार बदलने के लिए खींचें। पहले जैसा करने के लिए डबल-क्लिक करें।",
   "library.title": "लाइब्रेरी",
   "link.browserSourceThere": "OBS लिंक मुख्य कंप्यूटर ({name}) से आता है।",
   "link.connected": "जुड़ा हुआ",

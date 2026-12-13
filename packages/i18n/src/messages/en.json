@@ -509,6 +509,7 @@
   "library.songs": "Songs",
   "library.text": "Text",
   "library.themes": "Themes",
+  "layout.resize": "Drag to resize. Double-click to put it back.",
   "library.title": "Library",
   "link.browserSourceThere": "The OBS link comes from the main computer ({name}).",
   "link.connected": "connected",

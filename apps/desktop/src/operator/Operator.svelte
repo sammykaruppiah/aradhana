@@ -34,6 +34,7 @@
   import { ndi } from "../lib/ndi.svelte.ts";
   import { outputs } from "../lib/outputs.svelte.ts";
   import { packs } from "../lib/packs.svelte.ts";
+  import { panelSizes, SCHEDULE_WIDTH } from "../lib/panel-sizes.svelte.ts";
   import { panels } from "../lib/panels.svelte.ts";
   import { remote } from "../lib/remote.svelte.ts";
   import { scheduleFile } from "../lib/schedule-file.svelte.ts";
@@ -60,6 +61,7 @@
   import SchedulePanel from "./SchedulePanel.svelte";
   import SettingsDialog from "./SettingsDialog.svelte";
   import SlidePane from "./SlidePane.svelte";
+  import Splitter from "./Splitter.svelte";
   import TakeOverPrompt from "./TakeOverPrompt.svelte";
   import Toolbar from "./Toolbar.svelte";
   import UpdateDialog from "./UpdateDialog.svelte";
@@ -67,6 +69,38 @@
   import VideoControls from "./VideoControls.svelte";
 
   const urls = getMediaUrls();
+
+  // Dragging the dividers between the panels (see Splitter.svelte). Each
+  // drag starts from the sizes at the moment it began.
+  let operatorElement: HTMLDivElement | undefined = $state();
+  let dragStart = { scheduleWidth: 0, previewShare: 0, besideSchedule: 1, library: 0, rows: 0 };
+
+  /** The heights of the grid's rows as laid out now: toolbar, panes, library, player. */
+  function rowHeights(): number[] {
+    if (!operatorElement) return [];
+    return getComputedStyle(operatorElement)
+      .gridTemplateRows.split(" ")
+      .map((height) => Number.parseFloat(height));
+  }
+
+  /** How far down the library's divider is, from 0 (top) to 100, for screen readers. */
+  function libraryShare(): number {
+    void panelSizes.libraryHeight;
+    const rows = rowHeights();
+    const together = (rows[1] ?? 0) + (rows[2] ?? 0);
+    return together > 0 ? (100 * (rows[1] ?? 0)) / together : 50;
+  }
+
+  function startResize() {
+    const rows = rowHeights();
+    dragStart = {
+      scheduleWidth: panelSizes.scheduleWidth,
+      previewShare: panelSizes.previewShare,
+      besideSchedule: Math.max(1, (operatorElement?.clientWidth ?? 1) - panelSizes.scheduleWidth),
+      library: rows[2] ?? 0,
+      rows: (rows[1] ?? 0) + (rows[2] ?? 0),
+    };
+  }
 
   // The native menu bar follows the interface language.
   $effect(() => {
@@ -210,7 +244,12 @@
 {#if link.mirror}
   <MirrorView />
 {:else}
-  <div class="operator">
+  <div
+    class="operator"
+    bind:this={operatorElement}
+    style:grid-template-columns={panelSizes.columns}
+    style:grid-template-rows="auto minmax(0, 1fr) {panelSizes.libraryRow} auto"
+  >
     <Toolbar />
 
     <SchedulePanel />
@@ -256,6 +295,36 @@
     </SlidePane>
 
     <Library />
+
+    <Splitter
+      area="schedule"
+      edge="end"
+      value={(100 * (panelSizes.scheduleWidth - SCHEDULE_WIDTH.min)) /
+        (SCHEDULE_WIDTH.max - SCHEDULE_WIDTH.min)}
+      onstart={startResize}
+      onmove={(delta) => panelSizes.setScheduleWidth(dragStart.scheduleWidth + delta)}
+      onend={() => panelSizes.save()}
+      onreset={() => panelSizes.resetScheduleWidth()}
+    />
+    <Splitter
+      area="preview"
+      edge="end"
+      value={100 * panelSizes.previewShare}
+      onstart={startResize}
+      onmove={(delta) =>
+        panelSizes.setPreviewShare(dragStart.previewShare + delta / dragStart.besideSchedule)}
+      onend={() => panelSizes.save()}
+      onreset={() => panelSizes.resetPreviewShare()}
+    />
+    <Splitter
+      area="library"
+      edge="top"
+      value={libraryShare()}
+      onstart={startResize}
+      onmove={(delta) => panelSizes.setLibraryHeight(dragStart.library - delta, dragStart.rows)}
+      onend={() => panelSizes.save()}
+      onreset={() => panelSizes.resetLibraryHeight()}
+    />
 
     <div class="player"><AudioPlayer /></div>
 

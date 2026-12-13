@@ -509,6 +509,7 @@
   "library.songs": "গান",
   "library.text": "লেখা",
   "library.themes": "থিম",
+  "layout.resize": "আকার বদলাতে টানুন। আগের মতো করতে ডাবল-ক্লিক করুন।",
   "library.title": "লাইব্রেরি",
   "link.browserSourceThere": "OBS লিংকটি মূল কম্পিউটার ({name}) থেকে আসে।",
   "link.connected": "সংযুক্ত",

@@ -10,6 +10,10 @@ update.
 Not yet in a release. When the next version is made, this section becomes
 its notes (see docs/releasing.md).
 
+- **Resize the panels:** drag the dividers between the schedule, Preview
+  and Live, and above the library, to make each bigger or smaller.
+  Aradhana remembers the sizes; double-click a divider to put it back.
+
 ## 0.10.1 (13 December 2026)
 
 The projector screen goes where you choose on Ubuntu, and Aradhana is in
