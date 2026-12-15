@@ -5,6 +5,7 @@ export class MemoryStore {
   events = new Set();
   requests = new Map();
   adjustments = [];
+  feedback = new Map();
 
   async claimEvent(provider, eventId) {
     const key = `${provider}:${eventId}`;
@@ -60,5 +61,25 @@ export class MemoryStore {
   }
   async listAdjustments() {
     return this.adjustments.map((adjustment) => ({ ...adjustment }));
+  }
+  async addFeedback(item) {
+    this.feedback.set(item.id, { ...item });
+  }
+  async listFeedback(status = null) {
+    return [...this.feedback.values()]
+      .filter((item) => !status || item.status === status)
+      .sort((a, b) => (a.createdAt < b.createdAt ? 1 : a.createdAt > b.createdAt ? -1 : 0))
+      .map((item) => ({ ...item }));
+  }
+  async updateFeedback(id, changes) {
+    const found = this.feedback.get(id);
+    if (!found) return false;
+    this.feedback.set(id, { ...found, ...changes });
+    return true;
+  }
+  async countFeedbackSince(ipHash, sinceIso) {
+    return [...this.feedback.values()].filter(
+      (item) => item.ipHash === ipHash && item.createdAt >= sinceIso,
+    ).length;
   }
 }

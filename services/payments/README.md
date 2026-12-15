@@ -16,7 +16,17 @@ start with.
 | `POST /webhooks/razorpay`, `/webhooks/cashfree` | Signed payment and refund events → ledger |
 | `POST /api/sponsorship/requests` | A church asks for sponsored access (all fields optional) |
 | `GET /api/sponsorship` | Lifetime sponsored-place totals, only with `PUBLISH_TOTALS=true` |
+| `POST /api/feedback` | A question, suggestion or problem from the website's Feedback button |
 | `/admin`, `/admin/summary`, `/admin/*.csv` | Totals and exports, behind Cloudflare Access |
+| `/admin/feedback`, `POST /admin/feedback/:id`, `/admin/feedback.csv` | Feedback (newest first, by status), its status and note, and an export |
+
+**Feedback needs no payment provider.** The Worker can be deployed for
+feedback alone (D1, `RATE_LIMIT_SALT` and Access are all it needs); the
+payment routes then simply record nothing. Feedback is only shown on the
+Access-protected admin page and is never published. Only the message is
+required; a name and an email (for a reply) are optional. Limits: 2,000
+characters, 5 messages a day per address (salted hash), a 16 KB body, the
+same robot trap and optional Turnstile as the request form.
 
 Security, briefly:
 - A redirect back from checkout is never proof of payment; only webhooks
@@ -26,6 +36,8 @@ Security, briefly:
   refused (replay). Amounts must be INR, positive, at most ₹10 lakh, and
   cannot change for a recorded payment; a late "failed" never undoes a
   received payment.
+- Feedback and requests only come with CORS permission from the website
+  (`ALLOWED_ORIGIN`); both are closed (503) until `RATE_LIMIT_SALT` is set.
 - No card, bank, UPI or phone details are read or kept. Email is not kept
   unless `STORE_EMAIL=true`. Request addresses are kept only as a salted
   hash, for a limit of 3 requests a day.

@@ -9,10 +9,13 @@ export const LIMITS = { churches: 100, region: 60, message: 1000, email: 254 };
 /** Requests one network address may send in a day. */
 export const PER_DAY = 3;
 
-function text(value, max) {
+/**
+ * Text from a form: control characters out, spaces tidied, then the length
+ * checked (RangeError if too long). Null when empty or not sent.
+ */
+export function tidyText(value, max) {
   if (value === undefined || value === null) return null;
   if (typeof value !== "string") throw new RangeError("not text");
-  // Control characters out, spaces tidied, then length checked.
   const tidy = Array.from(value)
     .filter((char) => {
       const code = char.codePointAt(0);
@@ -32,15 +35,15 @@ export function readRequest(body) {
     if (!Number.isInteger(churches) || churches < 1 || churches > LIMITS.churches) {
       return { error: `Number of churches must be 1 to ${LIMITS.churches}.` };
     }
-    const email = text(body.email, LIMITS.email);
+    const email = tidyText(body.email, LIMITS.email);
     if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return { error: "That email address does not look right." };
     }
     return {
       value: {
         churches,
-        region: text(body.region, LIMITS.region),
-        message: text(body.message, LIMITS.message),
+        region: tidyText(body.region, LIMITS.region),
+        message: tidyText(body.message, LIMITS.message),
         email,
       },
       // A hidden field people never see: only form-filling robots fill it.

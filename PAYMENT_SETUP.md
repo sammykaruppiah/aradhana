@@ -167,6 +167,30 @@ Then:
 The live deployment is separate (`wrangler deploy --env live`), with its
 own database, webhook and secret, so test events can never reach live records.
 
+## 6a. Feedback (works without any payment provider)
+
+The website's **Feedback** button (every page, `website/js/feedback.js`)
+sends questions, suggestions and problems to the same Worker. Until
+`feedbackEndpoint` is set in `website/js/payments-config.js`, the button
+honestly says feedback is not switched on yet and points to GitHub's
+public issues page instead.
+
+To switch it on (Cloudflare free plan; with your approval):
+
+1. Deploy the Worker as in step 6. For feedback alone you only need the D1
+   database (with `schema.sql`), `RATE_LIMIT_SALT` and the Access
+   application for `/admin*`; no provider, webhook or webhook secret.
+   An existing database gets the feedback table by running `schema.sql`
+   again (it only adds what is missing).
+2. In `payments-config.js`, set
+   `feedbackEndpoint: "https://<worker>/api/feedback"`.
+3. Open `https://<worker>/admin`, sign in through Access: feedback is
+   listed under **Feedback**, newest first. Mark each one read, answered or
+   closed, add a note only you see, reply by email when one was given, or
+   download them all as CSV.
+
+Fill in how long feedback is kept in `website/legal/privacy.html`.
+
 ## 7. Go live (owner's checklist)
 
 - [ ] Provider approved by the owner; live KYC activated.

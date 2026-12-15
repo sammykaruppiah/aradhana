@@ -151,6 +151,55 @@ export class D1Store {
       createdAt: row.created_at,
     }));
   }
+
+  async addFeedback(f) {
+    await this.db
+      .prepare(
+        `INSERT INTO feedback (id, kind, message, name, email, page, status, note, ip_hash,
+           created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      )
+      .bind(
+        f.id,
+        f.kind,
+        f.message,
+        f.name,
+        f.email,
+        f.page,
+        f.status,
+        f.note,
+        f.ipHash,
+        f.createdAt,
+        f.updatedAt,
+      )
+      .run();
+  }
+
+  /** Newest first; only one status when `status` is given. */
+  async listFeedback(status = null) {
+    const query = status
+      ? this.db
+          .prepare("SELECT * FROM feedback WHERE status = ? ORDER BY created_at DESC")
+          .bind(status)
+      : this.db.prepare("SELECT * FROM feedback ORDER BY created_at DESC");
+    const { results } = await query.all();
+    return results.map(feedbackFromRow);
+  }
+
+  async updateFeedback(id, changes) {
+    const result = await this.db
+      .prepare("UPDATE feedback SET status = ?, note = ?, updated_at = ? WHERE id = ?")
+      .bind(changes.status, changes.note, changes.updatedAt, id)
+      .run();
+    return (result.meta?.changes ?? 0) > 0;
+  }
+
+  async countFeedbackSince(ipHash, sinceIso) {
+    const row = await this.db
+      .prepare("SELECT COUNT(*) AS n FROM feedback WHERE ip_hash = ? AND created_at >= ?")
+      .bind(ipHash, sinceIso)
+      .first();
+    return row?.n ?? 0;
+  }
 }
 
 function paymentFromRow(row) {
@@ -181,6 +230,22 @@ function requestFromRow(row) {
     email: row.email,
     status: row.status,
     places: row.places,
+    ipHash: row.ip_hash,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+function feedbackFromRow(row) {
+  return {
+    id: row.id,
+    kind: row.kind,
+    message: row.message,
+    name: row.name,
+    email: row.email,
+    page: row.page,
+    status: row.status,
+    note: row.note,
     ipHash: row.ip_hash,
     createdAt: row.created_at,
     updatedAt: row.updated_at,

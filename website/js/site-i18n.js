@@ -44,6 +44,17 @@ export function t(key, values = {}) {
   );
 }
 
+/** The English for `key` (what a translated element goes back to). */
+export function englishText(key) {
+  return english[key] ?? key;
+}
+
+/** Gives `element` the language being shown, and its direction (Urdu: right to left). */
+export function setLanguageOf(element) {
+  element.lang = current.code;
+  element.dir = RIGHT_TO_LEFT.includes(current.code) ? "rtl" : "ltr";
+}
+
 /**
  * Keeps "₹500" reading left to right inside right-to-left text: after Urdu
  * letters, digits otherwise lose the rupee sign to the other side.
@@ -62,10 +73,7 @@ function apply() {
       ? isolateAmounts(translated ?? element.dataset.english)
       : (translated ?? element.dataset.english);
   }
-  for (const root of document.querySelectorAll("[data-i18n-root]")) {
-    root.lang = code;
-    root.dir = RIGHT_TO_LEFT.includes(code) ? "rtl" : "ltr";
-  }
+  for (const root of document.querySelectorAll("[data-i18n-root]")) setLanguageOf(root);
   document.dispatchEvent(new CustomEvent("aradhana:language", { detail: code }));
 }
 

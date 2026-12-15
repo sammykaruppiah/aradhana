@@ -61,3 +61,22 @@ CREATE TABLE IF NOT EXISTS adjustments (
   reason TEXT NOT NULL,
   created_at TEXT NOT NULL
 );
+
+-- Questions, suggestions and problems sent from the website's Feedback
+-- button. Only the message is required; the name and email are optional
+-- (email only for a reply). Never shown publicly.
+CREATE TABLE IF NOT EXISTS feedback (
+  id TEXT PRIMARY KEY,
+  kind TEXT NOT NULL CHECK (kind IN ('question', 'suggestion', 'problem')),
+  message TEXT NOT NULL,
+  name TEXT,
+  email TEXT,
+  page TEXT,                                           -- which page it was sent from
+  status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'read', 'answered', 'closed')),
+  note TEXT,                                           -- the owner's own note
+  ip_hash TEXT,                                        -- salted, for rate limiting only
+  created_at TEXT NOT NULL,
+  updated_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS feedback_by_ip ON feedback (ip_hash, created_at);
+CREATE INDEX IF NOT EXISTS feedback_by_date ON feedback (created_at);

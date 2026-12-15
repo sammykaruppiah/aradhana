@@ -128,6 +128,24 @@ and "about 105 MB").
 - Desktop app unchanged.
 - Owner steps: PAYMENT_SETUP.md. Model and GPL duties: BUSINESS_MODEL.md.
 
+### Website feedback (owner's request, December 2026)
+- A **Feedback** button on every page (`website/js/feedback.js`,
+  `website/feedback.css`): question, suggestion or problem; message
+  required (2,000 characters), name and email optional; robot trap and
+  optional Turnstile. 48px button (icon only on phones), logical CSS so
+  it sits on the left in Urdu. Text in all 13 website languages (machine
+  drafts for the 12 Indian ones).
+- Off until `feedbackEndpoint` is set in `payments-config.js`: the form
+  then says so and links to GitHub's public issues page. It never
+  pretends to send.
+- The payment service stores it (`feedback` table, both stores), `POST
+  /api/feedback` with CORS to the website, 5 a day per salted address
+  hash; the Access-protected admin lists it newest first by status, changes
+  status and note (same-origin JSON), and exports CSV with formula
+  escaping. Needs no payment provider. 12 new tests (46 in all).
+- Privacy page: what feedback keeps and why; retention to be filled in.
+- Not deployed: needs the owner's Cloudflare account (PAYMENT_SETUP.md 6a).
+
 ## Test results (latest)
 
 | Check | Result |

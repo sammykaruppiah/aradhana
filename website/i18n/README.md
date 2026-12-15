@@ -6,6 +6,9 @@
 gu, pa, ta, te, kn, ml, ur. Their words follow the app's own translations
 (`packages/i18n/src/messages`).
 
+The `feedback.*` keys (the Feedback button and form on every page) were
+added later, also as machine drafts awaiting review.
+
 Keep `{funded}` and `{given}`, rupee amounts, "Aradhana", UPI/OTP/PIN, file
 types and the English Windows/Mac button labels as they are.
 

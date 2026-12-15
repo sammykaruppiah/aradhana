@@ -36,4 +36,11 @@ export const PAYMENTS = {
   totalsEndpoint: "",
   /** Cloudflare Turnstile site key, if the service checks Turnstile. */
   turnstileSiteKey: "",
+  /**
+   * The payment service's feedback address (https://<worker>/api/feedback),
+   * for the Feedback button on every page. Empty: the button says feedback
+   * is not switched on yet and points to GitHub instead. It needs no payment
+   * provider: the service can be deployed for feedback alone.
+   */
+  feedbackEndpoint: "",
 };

@@ -1,0 +1,199 @@
+/*
+ * The Feedback button and its form (js/feedback.js), on every page. Its own
+ * colours, so it looks the same on the home page and the legal pages.
+ * Logical properties (inset-inline-end…) put it in the other corner for
+ * right-to-left languages.
+ */
+.feedback-button,
+.feedback-sheet {
+  --fb-night: #161a4a;
+  --fb-flame: #ffb631;
+  --fb-bg: light-dark(#ffffff, #0f1235);
+  --fb-card: light-dark(#ffffff, #1b2058);
+  --fb-ink: light-dark(#14163a, #eef0ff);
+  --fb-soft: light-dark(#4a4e78, #b9bde6);
+  --fb-line: light-dark(#dfe0ef, #2c3170);
+  font-family:
+    "Noto Sans", "Noto Sans Devanagari", "Noto Sans Tamil", "Noto Sans Bengali", system-ui,
+    sans-serif;
+}
+
+.feedback-button {
+  position: fixed;
+  inset-inline-end: max(16px, env(safe-area-inset-right));
+  inset-block-end: max(16px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 18px 0 14px;
+  border: 2px solid var(--fb-flame);
+  border-radius: 999px;
+  background: var(--fb-night);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgb(10 12 40 / 0.35);
+}
+.feedback-button:hover {
+  background: #232873;
+}
+.feedback-button:focus-visible {
+  outline: 3px solid var(--fb-flame);
+  outline-offset: 3px;
+}
+.feedback-button svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: var(--fb-flame);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Phones: only the icon, a 48px circle, so it covers as little as possible. */
+@media (max-width: 600px) {
+  .feedback-button {
+    width: 52px;
+    height: 52px;
+    padding: 0;
+    justify-content: center;
+  }
+  .feedback-button span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Room at the end of the page, so the button never sits on the last line. */
+body:has(> .feedback-button) {
+  padding-block-end: 84px;
+}
+
+@media print {
+  .feedback-button {
+    display: none;
+  }
+}
+
+.feedback-sheet {
+  width: min(560px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  border: 0;
+  border-radius: 18px;
+  padding: 24px;
+  background: var(--fb-card);
+  color: var(--fb-ink);
+  line-height: 1.5;
+}
+.feedback-sheet::backdrop {
+  background: rgb(10 12 40 / 0.6);
+}
+.feedback-sheet form {
+  display: grid;
+  gap: 12px;
+}
+.feedback-sheet h2 {
+  margin: 0;
+  font-size: 22px;
+}
+.feedback-sheet p {
+  margin: 0;
+}
+.feedback-sheet .small {
+  font-size: 14px;
+  color: var(--fb-soft);
+}
+.feedback-sheet a {
+  color: inherit;
+  font-weight: 600;
+}
+.feedback-sheet label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+.feedback-sheet fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.feedback-sheet legend {
+  width: 100%;
+  margin-block-end: 4px;
+  padding: 0;
+  font-weight: 600;
+}
+.feedback-sheet fieldset label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 400;
+}
+.feedback-sheet input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--fb-night);
+}
+.feedback-sheet input:not([type="radio"]),
+.feedback-sheet textarea {
+  font: inherit;
+  font-size: 16px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--fb-line);
+  background: var(--fb-bg);
+  color: var(--fb-ink);
+}
+.feedback-sheet textarea {
+  resize: vertical;
+}
+.feedback-sheet .trap {
+  position: absolute;
+  inset-inline-start: -9999px;
+}
+.feedback-sheet .status:empty {
+  display: none;
+}
+.feedback-sheet .status {
+  font-weight: 600;
+}
+.feedback-sheet .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.feedback-sheet .actions button {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.feedback-sheet .send {
+  border: 0;
+  background: var(--fb-flame);
+  color: #14163a;
+}
+.feedback-sheet .send:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+.feedback-sheet .ghost {
+  border: 1px solid var(--fb-line);
+  background: none;
+  color: inherit;
+}
